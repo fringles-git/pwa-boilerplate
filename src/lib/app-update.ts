@@ -13,10 +13,12 @@ const markReady = () => updateReady.set(true);
 /** Looks for new versions, also while the app stays open. Call once, at startup. */
 export async function watchForUpdates(): Promise<void> {
   if (!("serviceWorker" in navigator)) return;
-  // Without a controller this is the first visit, whose worker takes over without a reload.
-  if (__AUTO_UPDATE__ && navigator.serviceWorker.controller) {
-    navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), {
-      once: true,
+  if (__AUTO_UPDATE__) {
+    // On the first visit, the first worker takes over without a reload.
+    let controlled = navigator.serviceWorker.controller !== null;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (controlled) window.location.reload();
+      controlled = true;
     });
   }
   const registration = await navigator.serviceWorker.ready;

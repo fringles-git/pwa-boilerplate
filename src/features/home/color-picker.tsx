@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "@ui-sdk/react/button";
-import { toast } from "@ui-sdk/react/toast";
 import { Dices, Save } from "lucide-react";
 import { APP } from "../../app";
 import { randomHue } from "../../lib/palette";
+import { save } from "./save";
 
 const rainbow = `linear-gradient(to right in oklch longer hue, oklch(0.7 0.13 0), oklch(0.7 0.13 359))`;
 
 /** Previews a color on the whole app, and saves it in the project. Only in development. */
-export function ColorPicker() {
+export function ColorPicker({ onSaved }: { onSaved: () => void }) {
   const [hue, setHue] = useState<number>(APP.hue);
 
   useEffect(() => {
@@ -16,20 +16,6 @@ export function ColorPicker() {
     style.setProperty("--hue", String(hue));
     return () => void style.removeProperty("--hue");
   }, [hue]);
-
-  async function save() {
-    try {
-      const response = await fetch("/__theme", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ hue }),
-      });
-      if (!response.ok) throw new Error(await response.text());
-      toast.success("Color saved in the project");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "The color could not be saved.");
-    }
-  }
 
   return (
     <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -48,7 +34,13 @@ export function ColorPicker() {
           <Dices aria-hidden="true" />
           Random
         </Button>
-        <Button data-variant="solid" disabled={hue === APP.hue} onClick={save}>
+        <Button
+          data-variant="solid"
+          disabled={hue === APP.hue}
+          onClick={async () => {
+            if (await save("theme", hue, "Color saved in the project")) onSaved();
+          }}
+        >
           <Save aria-hidden="true" />
           Save color
         </Button>
