@@ -70,8 +70,7 @@ export function HomePage() {
       <PageHeader title="Start a new app" />
       <div className="space-y-6">
         <p className="-mt-4 text-muted">
-          It already installs, works offline and updates itself. Six steps make it yours, with the
-          details in the README.
+          It already installs, works offline and updates itself. Six steps make it yours.
         </p>
         <InstallCard />
         <ol className="divide-y divide-line rounded-card border border-line bg-surface">
