@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import pkg from "../package.json" with { type: "json" };
 import { APP } from "../src/app";
 import { expect, heading, test } from "./test";
@@ -32,6 +33,26 @@ test("each page moves the focus to its title, and Back returns", async ({ page }
   await page.goBack();
   await expect(page).toHaveTitle(APP.name);
   await expect(heading(page)).toBeFocused();
+});
+
+test("a new app starts blank, with working settings", async ({ page }) => {
+  await page.goto("/settings");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export data" }).click();
+  const backup = await (await downloading).path();
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import data" }).click();
+  await (
+    await choosing
+  ).setFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: await readFile(backup),
+  });
+  await expect(page.getByText("already up to date")).toBeVisible();
+  await page.getByRole("button", { name: "Erase data" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Erase everything" }).click();
+  await expect(page.getByText("Data erased from this device")).toBeVisible();
 });
 
 test("the first Tab offers to skip the navigation", async ({ page }) => {

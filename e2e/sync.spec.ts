@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, readyOffline, test } from "../test";
-import { addNote, deleteFromList } from "./notes";
+import { expect, readyOffline, test } from "./test";
+import { addItem, deleteButton } from "./items";
 
 // The app with sync on, against server/sync-stub.ts. The engine has its own tests, in src/sync/.
 const ENDPOINT = "**/api/sync";
@@ -8,7 +8,7 @@ const ENDPOINT = "**/api/sync";
 const synced = (page: Page) => page.getByText("All changes synced");
 const waiting = (page: Page, count: string) => page.getByText(`${count} waiting to sync`);
 
-/** What the server has, among the notes of this test. */
+/** What the server has, among the items of this test. */
 async function onServer(page: Page, title: string) {
   const records: { record: { title: string } }[] = await (
     await page.request.get("/api/sync")
@@ -17,10 +17,10 @@ async function onServer(page: Page, title: string) {
 }
 
 test("changes made offline reach the server once online", async ({ context, page }) => {
-  await page.goto("/notes");
+  await page.goto("/");
   await readyOffline(page);
   await context.setOffline(true);
-  await addNote(page, "Written offline");
+  await addItem(page, "Written offline");
   await expect(waiting(page, "1 change")).toBeVisible();
   expect(await onServer(page, "Written offline")).toBe(0);
 
@@ -30,10 +30,10 @@ test("changes made offline reach the server once online", async ({ context, page
 });
 
 test("a delete and its undo reach the server", async ({ page }) => {
-  await addNote(page, "Deleted, then restored");
-  await page.goto("/notes");
+  await addItem(page, "Deleted, then restored");
+  await page.goto("/");
   await expect.poll(() => onServer(page, "Deleted, then restored")).toBe(1);
-  await deleteFromList(page, "Deleted, then restored");
+  await deleteButton(page, "Deleted, then restored").click();
   await expect.poll(() => onServer(page, "Deleted, then restored")).toBe(0);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => onServer(page, "Deleted, then restored")).toBe(1);
@@ -45,11 +45,11 @@ test.describe("when the server refuses", () => {
 
   test("a refused change is explained and can be retried", async ({ page }) => {
     await page.route(ENDPOINT, (route) => route.fulfill({ status: 422 }));
-    await addNote(page, "Refused");
+    await addItem(page, "Refused");
     const alert = page.getByRole("alert").filter({ hasText: "1 change could not be synced" });
     await alert.getByText("Show details").click();
     await expect(alert.getByRole("listitem")).toHaveText(
-      "“Refused” (notes): Refused by the server (HTTP 422)",
+      "“Refused” (items): Refused by the server (HTTP 422)",
     );
 
     await page.unroute(ENDPOINT);
@@ -61,7 +61,7 @@ test.describe("when the server refuses", () => {
 
   test("an expired session asks to sign in, and syncs after it", async ({ page }) => {
     await page.route(ENDPOINT, (route) => route.fulfill({ status: 401 }));
-    await addNote(page, "Private");
+    await addItem(page, "Private");
     await expect(page.getByText("Sign in again to sync your changes")).toBeVisible();
     await expect(waiting(page, "1 change")).toBeVisible();
 
@@ -72,7 +72,7 @@ test.describe("when the server refuses", () => {
 
   test("an erase warns about changes not sent yet", async ({ page }) => {
     await page.route(ENDPOINT, (route) => route.fulfill({ status: 503 }));
-    await addNote(page, "Never sent");
+    await addItem(page, "Never sent");
     await page.goto("/settings");
     await page.getByRole("button", { name: "Erase data" }).click();
     await expect(page.getByRole("alertdialog")).toContainText(

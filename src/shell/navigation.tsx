@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { House, NotebookText, Settings, type LucideIcon } from "lucide-react";
+import { House, Settings, type LucideIcon } from "lucide-react";
 
 interface NavItem {
   to: LinkProps["to"];
@@ -12,7 +12,6 @@ interface NavItem {
 /** The app's main pages. Keep it to five, so they fit in the bar on a small screen. */
 const ITEMS: NavItem[] = [
   { to: "/", label: "Home", icon: House, exact: true },
-  { to: "/notes", label: "Notes", icon: NotebookText }, // example
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

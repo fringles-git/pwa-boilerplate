@@ -135,8 +135,9 @@ export function createStore<E extends Entities>({ db, entities, journal }: Store
 
     /** Every record, by entity. */
     exportRecords(): Promise<Record<string, Stored[]>> {
-      // One transaction, so records of different entities match each other.
-      return db.transaction("r", names, async () => {
+      // One transaction, so records of different entities match each other. On every table, since
+      // IndexedDB refuses one on none: an app may have no entity yet.
+      return db.transaction("r", db.tables, async () => {
         const data: Record<string, Stored[]> = {};
         for (const name of names) data[name] = await db.table(name).orderBy("createdAt").toArray();
         return data;
@@ -166,13 +167,15 @@ export function createStore<E extends Entities>({ db, entities, journal }: Store
         }
         return summary;
       };
-      return dryRun ? db.transaction("r", tables, merge) : write(tables, merge);
+      return dryRun ? db.transaction("r", db.tables, merge) : write(tables, merge);
     },
 
     /** Deletes every record on this device. A server, if there is one, is not told. */
     async erase(): Promise<void> {
       const tables = [...names.map((name) => db.table(name)), ...(journal?.tables ?? [])];
-      await db.transaction("rw", tables, () => Promise.all(tables.map((table) => table.clear())));
+      await db.transaction("rw", db.tables, () =>
+        Promise.all(tables.map((table) => table.clear())),
+      );
       journal?.committed("erase");
       const channel = new BroadcastChannel(eraseChannel);
       channel.postMessage(tabId);

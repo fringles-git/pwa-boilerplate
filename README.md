@@ -15,13 +15,11 @@ Requires Node.js 24 or newer.
 1. In `src/app.ts`, set the id, names, description and background colors. Set `name` in `package.json` too.
 2. Change the colors in `src/styles.css`. Each token holds its light and dark value.
 3. Replace `public/icon.svg`, keeping the drawing within the central 80%, and run `pnpm icons`.
-4. Edit the home page in `src/routes/index.tsx`, and the navigation in `src/shell/navigation.tsx`.
-5. Delete the Notes example when you no longer need it:
-   - delete `src/features/notes/`, `src/routes/notes.*` and `e2e/example/`;
-   - delete the lines that end with `// example` in `src/db.ts` and `src/shell/navigation.tsx`, and the unused icon import in the latter;
-   - run `pnpm format`, then `pnpm verify`.
+4. Describe your data in `src/entities.ts`. See [Data](#data).
+5. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
+6. Replace the home page, `src/features/home/home-page.tsx`.
 
-   Without any entity, the data section of the settings hides itself. `e2e/example/` also holds the tests of import, export and sync: adapt them to your own entity instead of losing them.
+The tests of saving, import, export and sync bring their own entity and page, in `e2e/fixture/`, so they keep working whatever your app becomes.
 
 ## Scripts
 
@@ -38,7 +36,7 @@ Requires Node.js 24 or newer.
 
 ## Structure
 
-- `src/app.ts`: the app's identity. `src/db.ts`: its entities, tables and migrations.
+- `src/app.ts`: the app's identity. `src/entities.ts`: its entities, tables and migrations. `src/db.ts`: the database and store made from them.
 - `src/routes/`: one file per address. `src/features/`: what the pages show, one folder per feature.
 - `src/shell/`: what surrounds the pages: navigation, notices, install, error and not found pages.
 - `src/ui/`: shared components. ui-sdk's own come from their entry, such as `@ui-sdk/react/button`.
@@ -50,11 +48,11 @@ Requires Node.js 24 or newer.
 
 ## Data
 
-Records live in IndexedDB. Declare an entity in `src/db.ts`:
+Records live in IndexedDB. Declare an entity in `src/entities.ts`:
 
 ```ts
 export const entities = { tasks: z.object({ title: z.string().trim().min(1) }) };
-const tables = { tasks: ENTITY_INDEXES, ...SYNC_TABLES };
+export const tables = { tasks: ENTITY_INDEXES, ...SYNC_TABLES };
 ```
 
 and use it anywhere:
@@ -71,13 +69,13 @@ await deleteWithUndo(tasks, task.id, task.title);
 - The schema applies to every write, with its defaults and transforms. `create` and `update` reject when the data does not match, or when the device cannot save, for example because it is full.
 - A schema checks the whole record again on every update and import. Its transforms must give the same result when repeated, like `.trim()`, and keep the type. Its fields must be JSON values, so that a backup can hold them.
 - Reads return records as they were saved, so an old record only gets a new field through a migration.
-- After a delete, move the focus: the button that had it is gone. `src/features/notes/notes-page.tsx` shows how, with `neighborOf` and `focusRecord`.
+- After a delete, move the focus: the button that had it is gone. `e2e/fixture/home-page.tsx` shows how, with `neighborOf` and `focusRecord`.
 - `list()` loads every record. For thousands of them, query `db.table("tasks")` by page.
 - Export, import and erase in the settings cover every entity. An import merges: the newest version of each record wins, nothing is deleted, and a file with one invalid record is refused whole.
 
 ### Migrations
 
-Once the app is live, every change to a schema or to `tables` needs a new entry in `migrations`, in `src/db.ts`:
+Once the app is live, every change to a schema or to `tables` needs a new entry in `migrations`, in `src/entities.ts`:
 
 ```ts
 export const migrations: Migration[] = [

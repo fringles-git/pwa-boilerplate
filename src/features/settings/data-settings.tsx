@@ -8,7 +8,8 @@ import { Download, Trash2, Upload } from "lucide-react";
 import { APP } from "../../app";
 import { BackupError, createBackup, readBackup } from "../../data/backup";
 import type { ImportSummary } from "../../data/store";
-import { entities, migrations, store, sync } from "../../db";
+import { store, sync } from "../../db";
+import { entities, migrations } from "../../entities";
 import { downloadJson } from "../../lib/download";
 import { ConfirmDialog } from "../../ui/confirm-dialog";
 import { StorageUse } from "./storage-use";
@@ -30,7 +31,7 @@ async function erase(): Promise<void> {
   toast("Data erased from this device");
 }
 
-/** Covers every entity declared in src/db.ts. */
+/** Covers every entity declared in src/entities.ts. */
 export function DataSettings() {
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<ImportSummary>();
