@@ -5,6 +5,16 @@ import { expect, heading, horizontalOverflow, test } from "./test";
 const background = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
+/** A CSS color as the screen shows it. */
+const toHex = (page: Page, color: string) =>
+  page.evaluate((color) => {
+    const context = document.createElement("canvas").getContext("2d")!;
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+    return `#${[red, green, blue].map((value) => value!.toString(16).padStart(2, "0")).join("")}`;
+  }, color);
+
 test("the theme toggle changes the page colors and is remembered", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/settings");
@@ -66,8 +76,7 @@ test("the browser's bars have the color of the page", async ({ page }) => {
   for (const scheme of ["Light", "Dark"] as const) {
     await page.getByRole("radio", { name: scheme }).click();
     const color = APP.colors[scheme === "Light" ? "light" : "dark"];
-    const [red, green, blue] = [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
-    await expect.poll(() => background(page)).toBe(`rgb(${red}, ${green}, ${blue})`);
+    await expect.poll(async () => toHex(page, await background(page))).toBe(color);
     for (const meta of await page.locator('meta[name="theme-color"]').all()) {
       await expect(meta).toHaveAttribute("content", color);
     }
