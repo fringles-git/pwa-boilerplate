@@ -9,7 +9,7 @@ First version, rebuilt from `pwa-boilerplate-old`:
 - Import of backups, checked with Zod and migrated from older versions.
 - One color for the app, its manifest and its icons, picked on the start page or with `pnpm theme`.
 - `registerType: "autoUpdate"` in `vite.config.ts` reloads open pages on a new version, instead of asking.
-- Home page with the steps to start a new app. No sample feature to remove.
+- Home page with the steps to start a new app, ticked off as you go. No sample feature to remove.
 - Responsive shell: side navigation, or a bar at the bottom of small screens.
 - Offline badge, install invitation and update notice.
 - Production server that sends the Content-Security-Policy with the hash of the inline script.
