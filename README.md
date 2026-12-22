@@ -12,18 +12,18 @@ Requires Node.js 24 or newer.
 
 ## Start a new app
 
-Run `pnpm dev` and follow the start page. It saves steps 1 to 4 in the project's files, so nothing needs opening before step 5. By hand:
+Run `pnpm dev` and follow the start page. Its first four screens save your choices in `app.config.json`: name and color, icon, window, updates. The last one lists what is left to do in the code:
 
-1. In `src/app.ts`, set the name, short name, id and description. Set `name` in `package.json` to the id too.
-2. Run `pnpm theme` for a random color, or `pnpm theme 250` for a hue of your choice. It is saved in `src/app.ts`, and used by the app, its manifest and its icons. Text stays readable with every hue. For an icon of your own, replace `public/icon.svg`, keeping the drawing within the central 80%, and run `pnpm icons`.
-3. Set how the installed app opens, in `vite.config.ts`. See [Manifest](#manifest).
-4. Choose when updates apply and what works offline, in `vite.config.ts`. See [Offline and updates](#offline-and-updates).
-5. Describe your data in `src/entities.ts`. See [Data](#data).
-6. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
-7. Run `pnpm verify`, then [preview the build](#preview-the-build). In Chrome's DevTools, Application > Manifest lists what prevents installing.
-8. Replace `src/features/home/home-page.tsx`, and [deploy](#deploy).
+1. Describe your data in `src/entities.ts`. See [Data](#data).
+2. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
+3. Run `pnpm verify`, then [preview the build](#preview-the-build). In Chrome's DevTools, Application > Manifest lists what prevents installing.
+4. Replace `src/features/home/home-page.tsx`, and [deploy](#deploy). Then delete the other files of `src/features/home/`, and `scripts/setup.ts` with its import and its line in the `plugins` of `vite.config.ts`. They only run in development, so nothing of them is in a build.
 
-Step 8 also leaves the start page's tools unused: delete the other files of `src/features/home/`, and `scripts/setup*.ts` with its import and its line in the `plugins` of `vite.config.ts`. They only ever run in development, so nothing of them is in a build.
+Without the browser:
+
+- Edit `app.config.json`, described in [PWA](#pwa). Set `name` in `package.json` to the id too.
+- `pnpm theme` picks a random color, and `pnpm theme 250` a hue of your choice. Text stays readable with every hue.
+- For an icon of your own, replace `public/icon.svg` and run `pnpm icons`. `icon.padding` and `icon.background` apply where a phone crops it.
 
 The tests of saving, import, export and sync bring their own entity and page, in `e2e/fixture/`, so they keep working whatever your app becomes.
 
@@ -64,7 +64,8 @@ The example forgets everything when it stops, and checks nobody's identity: neve
 
 ## Structure
 
-- `src/app.ts`: the app's identity. `src/entities.ts`: its entities, tables and migrations. `src/db.ts`: the database and store made from them.
+- `app.config.json`: the app's identity, colors, manifest and updates, checked by `scripts/app-config.ts`. `src/app.ts` gives the app what it needs of it.
+- `src/entities.ts`: its entities, tables and migrations. `src/db.ts`: the database and store made from them.
 - `src/routes/`: one file per address. `src/features/`: what the pages show, one folder per feature.
 - `src/shell/`: what surrounds the pages: navigation, notices, install, error and not found pages.
 - `src/ui/`: shared components. ui-sdk's own come from their entry, such as `@ui-sdk/react/button`.
@@ -170,28 +171,28 @@ The version in the settings is the one in `package.json`, plus the commit it was
 
 ### Manifest
 
-`const manifest`, in `vite.config.ts`. The names, the description and the colors come from `src/app.ts`: change them there.
+`window`, in `app.config.json`. The names, the description and the colors of the manifest come from the same file.
 
 | Field         | Default      | Change it when                                                                      |
 | ------------- | ------------ | ----------------------------------------------------------------------------------- |
 | `display`     | `standalone` | `minimal-ui` adds back and reload buttons, `fullscreen` suits games.                |
 | `orientation` | `any`        | The app only works in `portrait` or `landscape`. iOS ignores it.                    |
-| `start_url`   | `/`          | The installed app should open on another page.                                      |
+| `startUrl`    | `/`          | The installed app should open on another page.                                      |
 | `scope`       | `/`          | The app does not own the whole domain. Pages outside it open with browser controls. |
 | `categories`  | `[]`         | You publish to a store, for example `["productivity"]`.                             |
 
-Leave `id` alone once the app is live: it is how browsers recognize an installed app.
+The manifest's own `id` is set in `vite.config.ts`. Leave it alone once the app is live: it is how browsers recognize an installed app, even if its start page changes.
 
 Android crops `icon-maskable-512.png` to its own shape. In Chrome's DevTools, Application > Manifest > "Show only the minimum safe area for maskable icons" shows whether the drawing fits.
 
 ### Offline and updates
 
-Also in `vite.config.ts`:
+`updates`, in `app.config.json`:
 
 - **`registerType`**: when a new version applies.
   - `"prompt"`, the default: it waits, and the app offers to reload. Nothing being typed is lost, so keep it for an app with forms.
   - `"autoUpdate"`: every open page reloads as soon as it is downloaded. Unsaved input is lost.
-- **`optionalFiles`**: the images and fonts available offline, by extension, besides the scripts, styles, pages and SVG that always are. They become the `globPatterns` of the service worker. Everything listed downloads on the first visit, so leave out large files.
-- **`navigateFallbackDenylist`**: addresses that always go to the server instead of opening the app. `/api/` already does. Add any other, such as a sign-in callback.
+- **`files`**: the images and fonts available offline, by extension, besides the scripts, styles, pages and SVG that always are. Everything listed downloads on the first visit, so leave out large files.
+- **`serverPaths`**: addresses starting like this always go to the server instead of opening the app. `/api/` already does. Add any other, such as a sign-in callback.
 
 An app left open looks for a new version every hour.

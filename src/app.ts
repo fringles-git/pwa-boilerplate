@@ -1,15 +1,15 @@
+import config from "../app.config.json" with { type: "json" };
 import { accentColor, canvasColors } from "./lib/palette.ts";
 
-/** Color of the app, from 0 to 359 around the color wheel. `pnpm theme` changes it. */
-const hue = 164;
+const { id, name, shortName, description, hue } = config;
 
-/** The app's identity. Also read by vite.config.ts for the manifest and index.html. */
+/** The app's identity, from app.config.json. Also read by vite.config.ts. */
 export const APP = {
   /** Prefix for local storage and the database. Changing it on a live app leaves its data behind. */
-  id: "pwa-boilerplate",
-  name: "PWA Boilerplate",
-  shortName: "Boilerplate",
-  description: "Installable, offline-first React app.",
+  id,
+  name,
+  shortName,
+  description,
   hue,
   /** The color itself, for the manifest. */
   accent: accentColor(hue),

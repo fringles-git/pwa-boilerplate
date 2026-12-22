@@ -1,0 +1,20 @@
+{
+  "name": "PWA Boilerplate",
+  "shortName": "Boilerplate",
+  "id": "pwa-boilerplate",
+  "description": "Installable, offline-first React app.",
+  "hue": 164,
+  "icon": { "padding": 0, "background": null },
+  "window": {
+    "display": "standalone",
+    "orientation": "any",
+    "startUrl": "/",
+    "scope": "/",
+    "categories": []
+  },
+  "updates": {
+    "registerType": "prompt",
+    "files": ["png", "jpg", "webp", "avif", "woff2"],
+    "serverPaths": ["/api/"]
+  }
+}

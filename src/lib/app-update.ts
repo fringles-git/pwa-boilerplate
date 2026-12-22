@@ -1,7 +1,7 @@
 import { externalValue } from "./external-value";
 
 // A new version of the app downloads in the background, then waits. The user chooses when to
-// reload, so nothing they are typing is lost. With `registerType: "autoUpdate"` in vite.config.ts,
+// reload, so nothing they are typing is lost. With `registerType: "autoUpdate"` in app.config.json,
 // it applies at once instead.
 
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;

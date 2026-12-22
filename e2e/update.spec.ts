@@ -1,12 +1,10 @@
-import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import config from "../app.config.json" with { type: "json" };
 import { expect, readyOffline, test } from "./test";
 
-/** The tests follow the choice made in vite.config.ts. */
-const autoUpdate = /^const registerType\b.* = "autoUpdate";$/m.test(
-  readFileSync("vite.config.ts", "utf8").replaceAll("\r", ""),
-);
+/** The tests follow the choice made in app.config.json. */
+const autoUpdate = (config.updates.registerType as string) === "autoUpdate";
 
 /** Serves the app, with a service worker that changes when `version` does, like a deploy. */
 let server: Server;

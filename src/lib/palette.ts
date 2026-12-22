@@ -1,4 +1,4 @@
-// The app's colors all come from one hue, `hue` in src/app.ts. src/styles.css uses it directly;
+// The app's colors all come from one hue, `hue` in app.config.json. src/styles.css uses it directly;
 // this is for what cannot read CSS: the manifest, the browser's bars and the icon.
 
 /** An OKLCH color as hex, clipped to sRGB like browsers do. */

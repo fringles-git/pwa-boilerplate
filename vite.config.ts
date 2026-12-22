@@ -5,34 +5,18 @@ import { defineConfig, type Plugin } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import { VitePWA, type ManifestOptions } from "vite-plugin-pwa";
+import { VitePWA } from "vite-plugin-pwa";
+import appConfig from "./app.config.json" with { type: "json" };
 import pkg from "./package.json" with { type: "json" };
 import { contentSecurityPolicy } from "./server/csp";
 import { respondWith } from "./server/node";
 import { createSyncStub } from "./server/sync-stub";
+import { ConfigSchema, startsWith } from "./scripts/app-config";
 import { setup } from "./scripts/setup";
 import { APP } from "./src/app";
 
-/**
- * When a new version applies. "prompt": when the user agrees to reload, so nothing they are typing
- * is lost. "autoUpdate": as soon as it is downloaded, by reloading every open page.
- */
-const registerType: "prompt" | "autoUpdate" = "prompt";
-
-/** Files available offline, besides the scripts, styles, pages and SVG that the app needs. */
-const optionalFiles: string[] = ["png", "jpg", "webp", "avif", "woff2"];
-
-/** Addresses that go to the server instead of opening the app, such as a sign-in callback. */
-const navigateFallbackDenylist: RegExp[] = [/^\/api\//];
-
-/** How the installed app opens. Its names and colors come from src/app.ts. */
-const manifest: Partial<ManifestOptions> = {
-  display: "standalone",
-  orientation: "any",
-  start_url: "/",
-  scope: "/",
-  categories: [],
-};
+/** The choices made on the start page. Stops here if app.config.json has a mistake. */
+const { window, updates } = ConfigSchema.parse(appConfig);
 
 /** Package version plus the commit, so a bug report names one exact build. */
 function appVersion(): string {
@@ -112,7 +96,7 @@ const syncStub: Plugin = {
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
-    __AUTO_UPDATE__: JSON.stringify((registerType as string) === "autoUpdate"),
+    __AUTO_UPDATE__: JSON.stringify(updates.registerType === "autoUpdate"),
   },
   test: {
     include: ["src/**/*.test.ts", "server/**/*.test.ts", "scripts/**/*.test.ts"],
@@ -124,10 +108,10 @@ export default defineConfig({
     themeBeforePaint,
     printPolicy(),
     syncStub,
-    setup({ app: APP, manifest, registerType, optionalFiles, navigateFallbackDenylist }),
+    setup,
     tailwindcss(),
     VitePWA({
-      registerType,
+      registerType: updates.registerType,
       // Everything is in `globPatterns` already.
       includeManifestIcons: false,
       manifest: {
@@ -135,12 +119,12 @@ export default defineConfig({
         short_name: APP.shortName,
         description: APP.description,
         id: "/",
-        start_url: manifest.start_url,
-        scope: manifest.scope,
-        display: manifest.display,
+        start_url: window.startUrl,
+        scope: window.scope,
+        display: window.display,
         // Left out for "any", which would turn the app even when the device's rotation is locked.
-        ...(manifest.orientation !== "any" && { orientation: manifest.orientation }),
-        categories: manifest.categories,
+        ...(window.orientation !== "any" && { orientation: window.orientation }),
+        categories: window.categories,
         theme_color: APP.accent,
         background_color: APP.colors.light,
         icons: [
@@ -156,10 +140,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: [`**/*.{${["js", "css", "html", "svg", ...optionalFiles].join()}}`],
+        globPatterns: [`**/*.{${["js", "css", "html", "svg", ...updates.files].join()}}`],
         // Control the page from the first visit, so it works offline without a reload.
         clientsClaim: true,
-        navigateFallbackDenylist,
+        // Opening a server address, such as a sign-in callback, must reach the server.
+        navigateFallbackDenylist: updates.serverPaths.map(startsWith),
       },
     }),
   ],
