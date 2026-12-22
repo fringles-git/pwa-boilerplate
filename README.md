@@ -73,7 +73,7 @@ The example forgets everything when it stops, and checks nobody's identity: neve
 - `src/store/ui.ts`: preferences of this device, in local storage. Never the app's data.
 - `server/`: the production server, its Content-Security-Policy and the sync example.
 
-`@ui-sdk` is a beta, so its versions are exact: read its changelog before updating.
+`@ui-sdk` is a beta: any release can break something, so read its changelog before `pnpm update`. Until then, `pnpm-lock.yaml` keeps the installed version.
 
 ## Data
 
