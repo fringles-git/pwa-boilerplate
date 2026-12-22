@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0
+
+First version, rebuilt from `pwa-boilerplate-old`:
+
+- Local data store on Dexie, without sync fields in the records.
+- Sync as an optional module, off by default, with a server example.
+- Import of backups, checked with Zod and migrated from older versions.
+- Notes example: list, search, detail, create, edit, delete with undo.
+- Responsive shell: side navigation, or a bar at the bottom of small screens.
+- Offline badge, install invitation and update notice.
+- Production server that sends the Content-Security-Policy with the hash of the inline script.
