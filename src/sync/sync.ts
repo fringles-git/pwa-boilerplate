@@ -57,6 +57,8 @@ export function createSync({
   let consecutiveFailures = 0;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let drainQueued = false;
+  /** Changes are sent in this order, so two of them in one millisecond must differ. */
+  let lastChangedAt = 0;
 
   const keyOf = (entry: Change): [string, string] => [entry.entity, entry.recordId];
   const newEntry = (change: Change, changedAt: number): OutboxEntry => ({
@@ -216,7 +218,8 @@ export function createSync({
     async record(change) {
       const previous = await outbox.get(keyOf(change));
       // Always later than the change it replaces, even if the device's clock went back.
-      const changedAt = Math.max(Date.now(), (previous?.changedAt ?? 0) + 1);
+      const changedAt = Math.max(Date.now(), (previous?.changedAt ?? 0) + 1, lastChangedAt + 1);
+      lastChangedAt = changedAt;
       await outbox.put(newEntry(change, changedAt));
     },
     committed(event) {

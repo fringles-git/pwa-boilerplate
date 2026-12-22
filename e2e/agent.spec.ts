@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { createAgent } from "@ui-sdk/react/agent";
-import { expect, heading, test } from "../test";
-import { addNote } from "./notes";
+import { expect, heading, test } from "./test";
+import { addItem, listed } from "./items";
 
 // ui-sdk lets agents use its components directly. This checks that they can find every control by
 // name, and that what cannot be undone needs a person.
@@ -31,31 +31,20 @@ async function labels(page: Page): Promise<string[]> {
   return entries.map((entry) => entry.label!);
 }
 
-test("an agent can write and find a note", async ({ page }) => {
-  await page.goto("/notes/new");
+test("an agent can add an item", async ({ page }) => {
+  await page.goto("/");
   await expect(heading(page)).toBeVisible();
-  expect(await labels(page)).toEqual(
-    expect.arrayContaining(["Title", "Text", "Pin to the top", "Save note"]),
-  );
-  const written = await act(page, [
+  expect(await labels(page)).toEqual(expect.arrayContaining(["Title", "Add item"]));
+  const added = await act(page, [
     { ref: "Title", action: "setValue", args: ["From an agent"] },
-    { ref: "Text", action: "setValue", args: ["Hello"] },
-    { ref: "Pin to the top", action: "toggle" },
-    { ref: "Save note", action: "press" },
+    { ref: "Add item", action: "press" },
   ]);
-  expect(written).toEqual({ ok: true });
-  await expect(heading(page)).toHaveText("From an agent");
-  await expect(page.getByRole("article")).toContainText("Pinned");
-
-  await page.goto("/notes");
-  await expect(page.getByRole("link", { name: "From an agent" })).toBeVisible();
-  expect(await labels(page)).toEqual(
-    expect.arrayContaining(["Search notes", "Actions for From an agent"]),
-  );
+  expect(added).toEqual({ ok: true });
+  await expect(listed(page)).toContainText(["From an agent"]);
 });
 
 test("an agent needs a person to erase the data", async ({ page }) => {
-  await addNote(page, "Note");
+  await addItem(page, "Item");
   await page.goto("/settings");
   await expect(heading(page)).toBeVisible();
   expect(await labels(page)).toEqual(

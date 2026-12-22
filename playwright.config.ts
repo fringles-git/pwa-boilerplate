@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
-import { APP_PORT, SYNC_PORT } from "./e2e/ports";
+import { APP_PORT, RECORDS_PORT } from "./e2e/ports";
 
-/** These need the build with sync on. See e2e/serve.ts. */
-const SYNC_TESTS = /(sync|agent)\.spec\.ts/;
+/** These need records, so they use the build with the entity and page of e2e/fixture/, and sync. */
+const RECORD_TESTS = /(records|data|sync|agent)\.spec\.ts/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -17,19 +17,19 @@ export default defineConfig({
   projects: [
     {
       name: "app",
-      testIgnore: SYNC_TESTS,
+      testIgnore: RECORD_TESTS,
       use: { baseURL: `http://localhost:${APP_PORT}` },
     },
     {
-      name: "sync",
-      testMatch: SYNC_TESTS,
-      use: { baseURL: `http://localhost:${SYNC_PORT}` },
+      name: "records",
+      testMatch: RECORD_TESTS,
+      use: { baseURL: `http://localhost:${RECORDS_PORT}` },
     },
   ],
   // The production server, so the tests also cover its headers and its Content-Security-Policy.
   webServer: {
     command: "node e2e/serve.ts",
-    url: `http://localhost:${SYNC_PORT}`,
+    url: `http://localhost:${RECORDS_PORT}`,
     reuseExistingServer: !process.env.CI,
   },
 });

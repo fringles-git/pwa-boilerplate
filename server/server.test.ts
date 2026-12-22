@@ -19,7 +19,7 @@ describe("contentSecurityPolicy", () => {
 describe("createSyncStub", () => {
   const change = (changes: object) => ({
     changeId: crypto.randomUUID(),
-    entity: "notes",
+    entity: "tasks",
     recordId: "a",
     op: "upsert",
     changedAt: 10,
@@ -41,7 +41,7 @@ describe("createSyncStub", () => {
     const { post, records } = open();
     expect(await post(change({}))).toBe(200);
     expect(await post(change({ changedAt: 5, record: { id: "a", title: "Five" } }))).toBe(200);
-    expect(await records()).toMatchObject([{ key: "notes/a", record: { title: "Ten" } }]);
+    expect(await records()).toMatchObject([{ key: "tasks/a", record: { title: "Ten" } }]);
 
     expect(await post(change({ op: "delete", changedAt: 20, record: undefined }))).toBe(200);
     expect(await post(change({ changedAt: 15 }))).toBe(200);

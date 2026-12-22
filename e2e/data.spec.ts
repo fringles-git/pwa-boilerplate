@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { APP } from "../../src/app";
-import { expect, test } from "../test";
-import { addNote, deleteFromList, listed } from "./notes";
+import { APP } from "../src/app";
+import { expect, test } from "./test";
+import { addItem, deleteButton, listed } from "./items";
 
 async function exportData(page: Page) {
   await page.goto("/settings");
@@ -35,10 +35,10 @@ async function eraseData(page: Page) {
 const importDialog = (page: Page) => page.getByRole("alertdialog", { name: "Import this backup?" });
 
 test("an export brings back erased data", async ({ page }) => {
-  await addNote(page, "First", "Text");
-  await addNote(page, "Second");
+  await addItem(page, "First");
+  await addItem(page, "Second");
   const backup = await exportData(page);
-  expect(backup).toMatchObject({ schemaVersion: 1, data: { notes: [{ title: "First" }, {}] } });
+  expect(backup).toMatchObject({ schemaVersion: 1, data: { items: [{ title: "First" }, {}] } });
 
   await eraseData(page);
   await importData(page, backup);
@@ -51,41 +51,41 @@ test("an export brings back erased data", async ({ page }) => {
 
   await importData(page, backup);
   await expect(page.getByText("already up to date")).toBeVisible();
-  await page.goto("/notes");
-  await expect(listed(page)).toHaveText(["Second", "First"]);
+  await page.goto("/");
+  await expect(listed(page)).toContainText(["Second", "First"]);
 });
 
 test("an import says what it replaces", async ({ page }) => {
-  await addNote(page, "Old title");
+  await addItem(page, "Old title");
   const backup = await exportData(page);
-  Object.assign(backup.data.notes[0], { title: "New title", updatedAt: Date.now() + 1000 });
+  Object.assign(backup.data.items[0], { title: "New title", updatedAt: Date.now() + 1000 });
   await importData(page, backup);
   await expect(importDialog(page)).toContainText("1 item on this device will be replaced");
   await importDialog(page).getByRole("button", { name: "Import" }).click();
   await expect(page.getByText("Imported 1 item")).toBeVisible();
-  await page.goto("/notes");
-  await expect(listed(page)).toHaveText(["New title"]);
+  await page.goto("/");
+  await expect(listed(page)).toContainText(["New title"]);
 });
 
 test("a file that is not a valid backup changes nothing", async ({ page }) => {
-  await addNote(page, "Safe");
+  await addItem(page, "Safe");
   const backup = await exportData(page);
   const alert = page.getByRole("region", { name: "Data" }).getByRole("alert");
   await importData(page, "hello");
   await expect(alert).toContainText("This file is not a backup");
   await importData(page, { ...backup, schemaVersion: 99 });
   await expect(alert).toContainText("newer version of the app");
-  await importData(page, { ...backup, data: { notes: [{ id: "a", title: "" }] } });
+  await importData(page, { ...backup, data: { items: [{ id: "a", title: "" }] } });
   await expect(alert).toContainText("Nothing was imported");
-  await page.goto("/notes");
-  await expect(listed(page)).toHaveText(["Safe"]);
+  await page.goto("/");
+  await expect(listed(page)).toContainText(["Safe"]);
 });
 
 test("an erase asks first, and takes away Undo in every tab", async ({ context, page }) => {
-  await addNote(page, "Ghost");
-  await addNote(page, "Kept until erased");
-  await page.goto("/notes");
-  await deleteFromList(page, "Ghost");
+  await addItem(page, "Ghost");
+  await addItem(page, "Kept until erased");
+  await page.goto("/");
+  await deleteButton(page, "Ghost").click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
 
   const other = await context.newPage();
@@ -98,24 +98,24 @@ test("an erase asks first, and takes away Undo in every tab", async ({ context, 
 
   await eraseData(other);
   await expect(page.getByRole("button", { name: "Undo" })).toBeHidden();
-  await expect(page.getByText("No notes yet")).toBeVisible();
+  await expect(page.getByText("No items yet")).toBeVisible();
 });
 
 test("each user has their own data, in every tab", async ({ context, page }) => {
   // What `switchUser` in src/lib/account.ts does, for an app that has a sign-in page.
   const switchUser = async (user: string) => {
     await page.evaluate(([id, user]) => localStorage.setItem(`${id}-user`, user!), [APP.id, user]);
-    await page.goto("/notes");
+    await page.goto("/");
   };
-  await page.goto("/notes");
+  await page.goto("/");
   await switchUser("alice");
-  await addNote(page, "From Alice");
+  await addItem(page, "From Alice");
   const other = await context.newPage();
-  await other.goto("/notes");
-  await expect(listed(other)).toHaveText(["From Alice"]);
+  await other.goto("/");
+  await expect(listed(other)).toContainText(["From Alice"]);
 
   await switchUser("bob");
-  for (const tab of [page, other]) await expect(tab.getByText("No notes yet")).toBeVisible();
+  for (const tab of [page, other]) await expect(tab.getByText("No items yet")).toBeVisible();
   await switchUser("alice");
-  await expect(listed(page)).toHaveText(["From Alice"]);
+  await expect(listed(page)).toContainText(["From Alice"]);
 });

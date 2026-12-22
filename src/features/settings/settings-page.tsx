@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { APP } from "../../app";
-import { entities } from "../../db";
 import { InstallSetting } from "../../shell/install";
 import { PageHeader } from "../../ui/page-header";
 import { DataSettings } from "./data-settings";
@@ -15,11 +14,9 @@ export function SettingsPage() {
         <Section id="appearance" title="Appearance">
           <ThemePicker />
         </Section>
-        {Object.keys(entities).length > 0 && (
-          <Section id="data" title="Data">
-            <DataSettings />
-          </Section>
-        )}
+        <Section id="data" title="Data">
+          <DataSettings />
+        </Section>
         <Section id="install" title="Install">
           <InstallSetting />
         </Section>
