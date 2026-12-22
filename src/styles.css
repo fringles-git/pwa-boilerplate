@@ -1,0 +1,185 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+/*
+ * Colors follow `color-scheme`, so components need no per-theme variants. To give the app its own
+ * look, change the values here and in src/app.ts. @ui-sdk components take them from below.
+ */
+@theme {
+  --color-canvas: light-dark(#f6f8f7, #0f1412);
+  --color-surface: light-dark(#ffffff, #171d1a);
+  --color-raised: light-dark(#e9eeeb, #232b27);
+  --color-line: light-dark(#d8dfdb, #2d3632);
+  --color-control: light-dark(#7a8680, #74817a);
+  --color-ink: light-dark(#17201b, #e8eeea);
+  --color-muted: light-dark(#526059, #a3b0a9);
+  --color-accent: light-dark(#0b6b4b, #6fd6ab);
+  --color-on-accent: light-dark(#ffffff, #06251a);
+  --color-accent-soft: light-dark(#d9efe5, #1b3a2d);
+  --color-danger: light-dark(#b3261e, #ff9a8f);
+  --color-warning-soft: light-dark(#fbeccb, #3d3014);
+  --radius-control: 0.625rem;
+  --radius-card: 0.875rem;
+}
+
+/* data-theme is set by applyTheme() in src/store/ui.ts. */
+:root {
+  color-scheme: light dark;
+  --ui-background: var(--color-surface);
+  --ui-foreground: var(--color-ink);
+  --ui-muted: var(--color-raised);
+  --ui-muted-foreground: var(--color-muted);
+  --ui-border: var(--color-line);
+  --ui-input: var(--color-control);
+  --ui-primary: var(--color-accent);
+  --ui-primary-foreground: var(--color-on-accent);
+  --ui-destructive: var(--color-danger);
+  --ui-ring: var(--color-accent);
+  --ui-ring-border: var(--color-accent);
+  --ui-overlay: rgb(5 12 9 / 0.55);
+  --ui-radius: var(--radius-control);
+  --ui-font-size: 0.9375rem;
+  --ui-font-sans: var(--font-sans);
+  /* Height of the navigation bar at the bottom of small screens. */
+  --bottom-bar: calc(4rem + env(safe-area-inset-bottom));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --bottom-bar: 0px;
+  }
+}
+
+@layer base {
+  html {
+    accent-color: var(--color-accent);
+    /* Keeps what gets the focus clear of the bars. */
+    scroll-padding-block: 5rem calc(var(--bottom-bar) + 1rem);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  a {
+    text-decoration: none;
+  }
+
+  :where(a, button, summary, [data-slot]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* The page title takes the focus after a navigation, only to be read out. */
+  h1:focus-visible,
+  main:focus-visible {
+    outline: none;
+  }
+
+  [data-slot="button"],
+  [data-slot="menu-trigger"],
+  [data-slot="alert-dialog-close"],
+  [data-slot="file-input-trigger"] {
+    height: 2.5rem;
+    padding-inline: 1rem;
+    text-decoration: none;
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
+
+  /* No edge until it is pointed at, for actions that repeat on a page. */
+  [data-variant="quiet"]:not(:hover, [data-open]) {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  [data-slot="menu-trigger"][aria-label]:has(> svg:only-child),
+  [data-slot="button"][aria-label]:has(> svg:only-child) {
+    width: 2.5rem;
+    padding: 0;
+  }
+
+  [data-slot="input"],
+  [data-slot="segmented-control-item"] {
+    height: 2.5rem;
+  }
+
+  [data-slot="toast-region"][data-side="bottom"] {
+    bottom: var(--bottom-bar);
+  }
+
+  [data-slot="toast"] {
+    flex-wrap: nowrap;
+    padding-block: 0.5rem;
+  }
+
+  [data-slot="toast-title"] {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot="toast"],
+  [data-slot="menu-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="alert-dialog-backdrop"] {
+    transition:
+      opacity 140ms ease-out,
+      translate 140ms ease-out;
+  }
+
+  :is(
+    [data-slot="toast"],
+    [data-slot="menu-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="alert-dialog-backdrop"]
+  ):is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  :is([data-slot="toast"], [data-slot="alert-dialog-content"]):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+    translate: 0 0.5rem;
+  }
+}
+
+/* Page gutter that also clears the notch in landscape (needs viewport-fit=cover). */
+@utility px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    scroll-behavior: auto !important;
+    /* Not 0, so that code waiting for the end of a transition still hears it. */
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
