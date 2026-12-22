@@ -45,8 +45,8 @@ export interface Collection<S extends z.ZodObject> {
   get(id: string): Promise<Stored<z.output<S>> | null>;
   /** Rejects with a `ZodError` when the data does not match the schema. */
   create(data: z.input<S>): Promise<Stored<z.output<S>>>;
-  /** Does nothing if the record is gone. */
-  update(id: string, changes: Partial<z.input<S>>): Promise<void>;
+  /** Resolves to false, and saves nothing, if the record is gone: another tab may have deleted it. */
+  update(id: string, changes: Partial<z.input<S>>): Promise<boolean>;
   /** Deletes a record and returns it as it was, for `restore`. */
   remove(id: string): Promise<Stored<z.output<S>> | null>;
   /** Undoes `remove`. */
@@ -113,10 +113,11 @@ export function createStore<E extends Entities>({ db, entities, journal }: Store
         update: (id, changes) =>
           write([table], async () => {
             const current = await table.get(id);
-            if (!current) return;
+            if (!current) return false;
             const { createdAt } = current;
             const fields = schema.parse({ ...current, ...changes });
             await save({ ...fields, id, createdAt, updatedAt: Date.now() } as Row);
+            return true;
           }),
 
         remove: (id) =>

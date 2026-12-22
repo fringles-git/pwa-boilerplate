@@ -98,6 +98,15 @@ test("the keyboard focus follows deletes and undos in the list", async ({ page }
 test("a note deleted from its page can be restored from the list", async ({ page }) => {
   await addNote(page, "Oops");
   const address = page.url();
+  await page.reload(); // The list's files are not loaded yet, so it takes longer to open.
+  await expect(heading(page)).toHaveText("Oops");
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      if (document.querySelector("h1")?.textContent === "Note not found") {
+        console.error("The deleted note was reported as not found");
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
   await page.getByRole("button", { name: "Delete" }).click();
   await expect(page).toHaveURL(/\/notes$/);
   await expect(heading(page)).toBeFocused();
@@ -150,6 +159,20 @@ test("a note follows what other tabs do, and a missing one has its own page", as
   await other.goto("/notes");
   await deleteFromList(other, "Shared");
   await expect(heading(page)).toHaveText("Note not found");
+});
+
+test("an edit is not lost when another tab deletes the note", async ({ context, page }) => {
+  await addNote(page, "Original");
+  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByRole("textbox", { name: "Text" }).fill("Typed for an hour");
+  const other = await context.newPage();
+  await other.goto("/notes");
+  await deleteFromList(other, "Original");
+  await expect(other.getByText("No notes yet")).toBeVisible();
+
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByRole("article")).toContainText("Typed for an hour");
+  await expect(listed(other)).toHaveText(["Original"]);
 });
 
 test("a page that cannot read its data fails alone, and can try again", async ({

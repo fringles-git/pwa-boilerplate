@@ -64,11 +64,12 @@ const tasks = store.collection("tasks");
 
 const all = useLiveQuery(() => tasks.list(), []); // undefined while loading
 const task = await tasks.create({ title: "Hello" }); // adds id, createdAt and updatedAt
-await tasks.update(task.id, { title: "Edited" });
+await tasks.update(task.id, { title: "Edited" }); // false if the record is gone
 await deleteWithUndo(tasks, task.id, task.title);
 ```
 
 - The schema applies to every write, with its defaults and transforms. `create` and `update` reject when the data does not match, or when the device cannot save, for example because it is full.
+- A schema checks the whole record again on every update and import. Its transforms must give the same result when repeated, like `.trim()`, and keep the type. Its fields must be JSON values, so that a backup can hold them.
 - Reads return records as they were saved, so an old record only gets a new field through a migration.
 - After a delete, move the focus: the button that had it is gone. `src/features/notes/notes-page.tsx` shows how, with `neighborOf` and `focusRecord`.
 - `list()` loads every record. For thousands of them, query `db.table("tasks")` by page.
@@ -124,7 +125,7 @@ Each user has their own local database, so two people on one device never see or
 
 ## Deploy
 
-`pnpm build`, then `pnpm start`. `server/index.ts` has no dependencies and works on any Node.js host. It serves the app with its cache and security headers, on `PORT`. Its other options are at the top of the file.
+`pnpm build`, then `pnpm start`. `server/index.ts` works on any Node.js host, and only needs `dist/`, `server/` and `package.json`: no `node_modules`. It serves the app with its cache and security headers, on `PORT`. Its other options are at the top of the file.
 
 The Content-Security-Policy refuses every script that is not the app's. The one inline script, which applies the theme before the first paint, is allowed by a hash that the server computes from the build: there is nothing to update by hand. On another host, send the policy that `pnpm build` prints. It keeps `'unsafe-inline'` for styles, since ui-sdk adds `<style>` elements. If the app calls another origin, list it in `CSP_CONNECT_SRC`.
 

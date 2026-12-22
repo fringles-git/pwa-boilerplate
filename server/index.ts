@@ -11,7 +11,6 @@ import { extname, resolve } from "node:path";
 import { brotliCompressSync } from "node:zlib";
 import { contentSecurityPolicy } from "./csp.ts";
 import { respondWith } from "./node.ts";
-import { createSyncStub } from "./sync-stub.ts";
 
 const TYPES: Record<string, string> = {
   ".avif": "image/avif",
@@ -63,7 +62,9 @@ const securityHeaders = {
   "x-content-type-options": "nosniff",
 };
 
-const syncStub = process.env.SYNC_STUB === "1" ? createSyncStub() : undefined;
+// Loaded only when asked for: it needs Zod and src/, which a deployment can leave out.
+const syncStub =
+  process.env.SYNC_STUB === "1" ? (await import("./sync-stub.ts")).createSyncStub() : undefined;
 
 const server = createServer((request, response) => {
   const path = (request.url ?? "/").split("?")[0]!;

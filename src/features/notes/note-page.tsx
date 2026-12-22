@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@ui-sdk/react/button";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -12,12 +13,19 @@ import { notes } from "./notes";
 /** `initial` is what the route loaded. The page then follows changes, such as from another tab. */
 export function NotePage({ initial }: { initial: Note }) {
   const navigate = useNavigate();
-  const note = useLiveQuery(() => notes.get(initial.id), [initial.id], initial);
+  /** The note being deleted, still shown until the list opens. */
+  const [deleting, setDeleting] = useState<Note>();
+  const current = useLiveQuery(() => notes.get(initial.id), [initial.id], initial);
+  const note = current ?? deleting;
   if (!note) return <NoteNotFound />;
 
-  async function remove({ id, title }: Note) {
-    // Replaces this address, so that Back does not return to a deleted note.
-    if (await deleteWithUndo(notes, id, title)) await navigate({ to: "/notes", replace: true });
+  async function remove(deleted: Note) {
+    setDeleting(deleted);
+    if (await deleteWithUndo(notes, deleted.id, deleted.title)) {
+      // Replaces this address, so that Back does not return to a deleted note.
+      await navigate({ to: "/notes", replace: true });
+    }
+    setDeleting(undefined);
   }
 
   return (

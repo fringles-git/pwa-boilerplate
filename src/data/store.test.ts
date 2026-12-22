@@ -63,6 +63,8 @@ describe("collections", () => {
     const removed = await notes.remove(note.id);
     expect(await notes.get(note.id)).toBeNull();
     expect(await notes.remove(note.id)).toBeNull();
+    expect(await notes.update(note.id, { title: "Too late" })).toBe(false);
+    expect(await notes.list()).toEqual([]);
     await notes.restore(removed!);
     expect(await notes.list()).toEqual([note]);
   });

@@ -44,8 +44,9 @@ export function NoteFormPage({ note }: { note?: Note }) {
       return;
     }
     try {
-      if (note) await notes.update(note.id, result.data);
-      const { id } = note ?? (await notes.create(result.data));
+      // Another tab may have deleted the note meanwhile: what was typed is then saved as a new one.
+      const updated = note && (await notes.update(note.id, result.data));
+      const { id } = updated ? note : await notes.create(result.data);
       saved.current = true;
       // Replaces the form's address, so that Back does not return to it.
       await navigate({ to: "/notes/$id", params: { id }, replace: true });
