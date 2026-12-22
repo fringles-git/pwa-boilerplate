@@ -4,7 +4,7 @@
 
 /*
  * Colors follow `color-scheme`, so components need no per-theme variants. They all come from the
- * `hue` of src/app.ts, which vite.config.ts puts in `--hue`: `pnpm theme` changes it. The lightness
+ * `hue` of app.config.json, which vite.config.ts puts in `--hue`: `pnpm theme` changes it. The lightness
  * of each keeps text readable for every hue. @ui-sdk components take them from below.
  */
 @theme {
@@ -77,6 +77,10 @@
   h1,
   h2 {
     text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 

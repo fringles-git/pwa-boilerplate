@@ -1,6 +1,10 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import config from "../app.config.json" with { type: "json" };
 import { expect, readyOffline, test } from "./test";
+
+/** The tests follow the choice made in app.config.json. */
+const autoUpdate = (config.updates.registerType as string) === "autoUpdate";
 
 /** Serves the app, with a service worker that changes when `version` does, like a deploy. */
 let server: Server;
@@ -28,6 +32,7 @@ test.afterEach(async () => {
 });
 
 test("a new version waits until the user reloads, in every tab", async ({ context, page }) => {
+  test.skip(autoUpdate, "registerType is autoUpdate");
   const other = await context.newPage();
   for (const tab of [page, other]) {
     await tab.goto(url);
@@ -58,4 +63,25 @@ test("a new version waits until the user reloads, in every tab", async ({ contex
   await other.getByRole("button", { name: "Reload" }).click();
   await expect(other.locator("body[data-old]")).not.toBeAttached();
   await expect(other.getByText("A new version is available")).toBeHidden();
+});
+
+test("a new version reloads every tab once", async ({ context, page }) => {
+  test.skip(!autoUpdate, "registerType is prompt");
+  const other = await context.newPage();
+  const loads = new Map([page, other].map((tab) => [tab, 0]));
+  for (const tab of [page, other]) {
+    tab.on("load", () => loads.set(tab, loads.get(tab)! + 1));
+    await tab.goto(url);
+    await readyOffline(tab);
+    await tab.evaluate(() => document.body.setAttribute("data-old", ""));
+  }
+
+  version = 2;
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+  for (const tab of [page, other]) {
+    await expect(tab.locator("body[data-old]")).not.toBeAttached();
+    await expect(tab.getByRole("main")).toBeVisible();
+    await expect(tab.getByText("A new version is available")).toBeHidden();
+  }
+  expect([...loads.values()]).toEqual([2, 2]);
 });

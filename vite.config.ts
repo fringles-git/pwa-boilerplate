@@ -1,18 +1,22 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Readable } from "node:stream";
 import { defineConfig, type Plugin } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import appConfig from "./app.config.json" with { type: "json" };
 import pkg from "./package.json" with { type: "json" };
 import { contentSecurityPolicy } from "./server/csp";
 import { respondWith } from "./server/node";
 import { createSyncStub } from "./server/sync-stub";
-import { isHue, saveTheme } from "./scripts/theme";
+import { ConfigSchema, startsWith } from "./scripts/app-config";
+import { setup } from "./scripts/setup";
 import { APP } from "./src/app";
+
+/** The choices made on the start page. Stops here if app.config.json has a mistake. */
+const { window, updates } = ConfigSchema.parse(appConfig);
 
 /** Package version plus the commit, so a bug report names one exact build. */
 function appVersion(): string {
@@ -75,35 +79,6 @@ function printPolicy(): Plugin {
   };
 }
 
-/** Saves the color picked on the start page, in development. */
-const themeSaver: Plugin = {
-  name: "theme-saver",
-  apply: "serve",
-  configureServer({ config, middlewares }) {
-    middlewares.use("/__theme", (request, response, next) => {
-      // Other sites open in the browser can reach this server too.
-      if (request.method !== "POST" || request.headers["sec-fetch-site"] !== "same-origin") {
-        next();
-        return;
-      }
-      const save = async () => {
-        const { hue } = (await new Response(Readable.toWeb(request) as BodyInit).json()) as {
-          hue?: unknown;
-        };
-        if (!isHue(hue)) throw new Error("The hue must be from 0 to 359.");
-        await saveTheme(hue, config.root);
-      };
-      save().then(
-        () => response.end(),
-        (error: Error) => {
-          response.statusCode = 500;
-          response.end(error.message);
-        },
-      );
-    });
-  },
-};
-
 /** Answers `VITE_SYNC_URL` in development when it is an address of the app itself. */
 const syncStub: Plugin = {
   name: "sync-stub",
@@ -121,6 +96,7 @@ const syncStub: Plugin = {
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
+    __AUTO_UPDATE__: JSON.stringify(updates.registerType === "autoUpdate"),
   },
   test: {
     include: ["src/**/*.test.ts", "server/**/*.test.ts", "scripts/**/*.test.ts"],
@@ -132,12 +108,10 @@ export default defineConfig({
     themeBeforePaint,
     printPolicy(),
     syncStub,
-    themeSaver,
+    setup,
     tailwindcss(),
     VitePWA({
-      // A new version waits until the user reloads (src/lib/app-update.ts). Replacing the files of
-      // an open page would force a reload on its next navigation, and lose what is being typed.
-      registerType: "prompt",
+      registerType: updates.registerType,
       // Everything is in `globPatterns` already.
       includeManifestIcons: false,
       manifest: {
@@ -145,9 +119,12 @@ export default defineConfig({
         short_name: APP.shortName,
         description: APP.description,
         id: "/",
-        start_url: "/",
-        scope: "/",
-        display: "standalone",
+        start_url: window.startUrl,
+        scope: window.scope,
+        display: window.display,
+        // Left out for "any", which would turn the app even when the device's rotation is locked.
+        ...(window.orientation !== "any" && { orientation: window.orientation }),
+        categories: window.categories,
         theme_color: APP.accent,
         background_color: APP.colors.light,
         icons: [
@@ -163,11 +140,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,jpg,webp,avif,woff2}"],
+        globPatterns: [`**/*.{${["js", "css", "html", "svg", ...updates.files].join()}}`],
         // Control the page from the first visit, so it works offline without a reload.
         clientsClaim: true,
         // Opening a server address, such as a sign-in callback, must reach the server.
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: updates.serverPaths.map(startsWith),
       },
     }),
   ],
