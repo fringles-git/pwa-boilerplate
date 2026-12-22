@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { InstallCard } from "../../shell/install";
 import { PageHeader } from "../../ui/page-header";
+import { ColorPicker } from "./color-picker";
 
 /** A guide for whoever starts the app. Replace it with the app's own home page. */
-const STEPS: { title: string; description: ReactNode }[] = [
+const STEPS: { title: string; description: ReactNode; action?: ReactNode }[] = [
   {
     title: "Name it",
     description: (
@@ -17,10 +18,12 @@ const STEPS: { title: string; description: ReactNode }[] = [
     title: "Make it yours",
     description: (
       <>
-        Change the colors in <code>src/styles.css</code> and <code>src/app.ts</code>. Replace{" "}
-        <code>public/icon.svg</code>, then run <code>pnpm icons</code>.
+        Pick a color in development, or run <code>pnpm theme</code>. It sets the whole app, its
+        manifest and its icons. For an icon of your own, replace <code>public/icon.svg</code>, then
+        run <code>pnpm icons</code>.
       </>
     ),
+    action: import.meta.env.DEV && <ColorPicker />,
   },
   {
     title: "Describe your data",
@@ -56,9 +59,12 @@ export function HomePage() {
     <>
       <PageHeader title="Start a new app" />
       <div className="space-y-6">
+        <p className="-mt-4 text-muted">
+          It already installs, works offline and updates itself. Five steps make it yours.
+        </p>
         <InstallCard />
         <ol className="divide-y divide-line rounded-card border border-line bg-surface">
-          {STEPS.map(({ title, description }, index) => (
+          {STEPS.map(({ title, description, action }, index) => (
             <li key={title} className="flex gap-4 p-4 sm:p-5">
               <span
                 aria-hidden="true"
@@ -66,9 +72,10 @@ export function HomePage() {
               >
                 {index + 1}
               </span>
-              <div className="min-w-0 space-y-1">
+              <div className="min-w-0 flex-1 space-y-1">
                 <h2 className="font-semibold">{title}</h2>
                 <p className="text-sm text-pretty text-muted wrap-anywhere">{description}</p>
+                {action}
               </div>
             </li>
           ))}

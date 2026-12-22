@@ -15,7 +15,8 @@
     "check": "vp check",
     "typecheck": "tsc --noEmit",
     "verify": "vp build && vp check && tsc --noEmit && vp test",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "theme": "node scripts/theme.ts"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.171.0",
