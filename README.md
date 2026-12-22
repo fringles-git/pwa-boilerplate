@@ -15,9 +15,11 @@ Requires Node.js 24 or newer.
 1. In `src/app.ts`, set the id, names and description. Set `name` in `package.json` too.
 2. Pick a color on the start page in development, or run `pnpm theme` for a random one and `pnpm theme 250` for a hue of your choice. It is saved in `src/app.ts`, and used by the app, its manifest and its icons. Text stays readable with every hue.
 3. For an icon of your own, replace `public/icon.svg`, keeping the drawing within the central 80%, and run `pnpm icons`.
-4. Describe your data in `src/entities.ts`. See [Data](#data).
-5. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
-6. Replace the home page, `src/features/home/home-page.tsx`.
+4. Set how the installed app opens, in the `manifest` of `vite.config.ts`. See [Manifest](#manifest).
+5. Choose when updates apply and what works offline, in `vite.config.ts`. See [Offline and updates](#offline-and-updates).
+6. Describe your data in `src/entities.ts`. See [Data](#data).
+7. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
+8. Replace the home page, `src/features/home/home-page.tsx`.
 
 The tests of saving, import, export and sync bring their own entity and page, in `e2e/fixture/`, so they keep working whatever your app becomes.
 
@@ -130,8 +132,34 @@ The Content-Security-Policy refuses every script that is not the app's. The one 
 
 ## PWA
 
-- A new version downloads in the background, then the app offers to reload. An app left open looks for one every hour.
-- Everything the build produces is available offline: scripts, styles, icons, images and `woff2` fonts.
-- Addresses under `/api/` always go to the server. Add any other server path to `navigateFallbackDenylist` in `vite.config.ts`.
-- The home page invites to install the app where the browser allows it, until it is dismissed. The settings keep the offer. Safari on iOS has no install dialog, so the app explains the Share menu.
-- The version in the settings is the one in `package.json`, plus the commit it was built from.
+The home page invites to install the app where the browser allows it, until it is dismissed. The settings keep the offer. Safari on iOS has no install dialog, so the app explains the Share menu.
+
+The version in the settings is the one in `package.json`, plus the commit it was built from.
+
+### Manifest
+
+In `vite.config.ts`. The names, the description and the colors come from `src/app.ts`: change them there.
+
+| Field         | Default      | Change it when                                                                      |
+| ------------- | ------------ | ----------------------------------------------------------------------------------- |
+| `display`     | `standalone` | `minimal-ui` adds back and reload buttons, `fullscreen` suits games.                |
+| `orientation` | not set      | The app only works in `portrait` or `landscape`. iOS ignores it.                    |
+| `start_url`   | `/`          | The installed app should open on another page.                                      |
+| `scope`       | `/`          | The app does not own the whole domain. Pages outside it open with browser controls. |
+| `categories`  | not set      | You publish to a store, for example `["productivity"]`.                             |
+
+Leave `id` alone once the app is live: it is how browsers recognize an installed app.
+
+Android crops `icon-maskable-512.png` to its own shape. In Chrome's DevTools, Application > Manifest > "Show only the minimum safe area for maskable icons" shows whether the drawing fits.
+
+### Offline and updates
+
+Also in `vite.config.ts`:
+
+- **`registerType`**: when a new version applies.
+  - `"prompt"`, the default: it waits, and the app offers to reload. Nothing being typed is lost, so keep it for an app with forms.
+  - `"autoUpdate"`: every open page reloads as soon as it is downloaded. Unsaved input is lost.
+- **`globPatterns`**: the files available offline. Scripts, styles, images and `woff2` fonts already are. Everything listed downloads on the first visit, so leave out large files.
+- **`navigateFallbackDenylist`**: addresses that always go to the server instead of opening the app. `/api/` already does. Add any other, such as a sign-in callback.
+
+An app left open looks for a new version every hour.

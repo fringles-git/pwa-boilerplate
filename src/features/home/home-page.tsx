@@ -9,7 +9,7 @@ const STEPS: { title: string; description: ReactNode; action?: ReactNode }[] = [
     title: "Name it",
     description: (
       <>
-        Set the id, names and description in <code>src/app.ts</code>, and the name in{" "}
+        Set the id, name, short name and description in <code>src/app.ts</code>, and the name in{" "}
         <code>package.json</code>.
       </>
     ),
@@ -18,37 +18,47 @@ const STEPS: { title: string; description: ReactNode; action?: ReactNode }[] = [
     title: "Make it yours",
     description: (
       <>
-        Pick a color in development, or run <code>pnpm theme</code>. It sets the whole app, its
-        manifest and its icons. For an icon of your own, replace <code>public/icon.svg</code>, then
-        run <code>pnpm icons</code>.
+        Pick a color with <code>pnpm dev</code> or <code>pnpm theme</code>, or draw your own{" "}
+        <code>public/icon.svg</code> and run <code>pnpm icons</code>.
       </>
     ),
     action: import.meta.env.DEV && <ColorPicker />,
   },
   {
+    title: "Configure the manifest",
+    description: (
+      <>
+        Choose how the installed app opens in <code>vite.config.ts</code>: <code>display</code>,{" "}
+        <code>orientation</code>, <code>start_url</code>, <code>scope</code> and{" "}
+        <code>categories</code>.
+      </>
+    ),
+  },
+  {
+    title: "Choose your offline strategy",
+    description: (
+      <>
+        Set when updates apply, what is cached and what stays online in <code>vite.config.ts</code>:{" "}
+        <code>registerType</code>, <code>globPatterns</code> and{" "}
+        <code>navigateFallbackDenylist</code>.
+      </>
+    ),
+  },
+  {
     title: "Describe your data",
     description: (
       <>
-        Add your entities to <code>src/entities.ts</code>. Saving, export, import and sync then work
-        for them.
+        Add your entities to <code>src/entities.ts</code> to get saving, export, import and optional
+        sync.
       </>
     ),
   },
   {
-    title: "Add your pages",
+    title: "Add your pages and replace this one",
     description: (
       <>
-        Create a file per address in <code>src/routes/</code>, and list the main ones in{" "}
-        <code>src/shell/navigation.tsx</code>.
-      </>
-    ),
-  },
-  {
-    title: "Replace this page",
-    description: (
-      <>
-        It is in <code>src/features/home/home-page.tsx</code>. The README has the details of each
-        step.
+        Create them in <code>src/routes/</code>, list them in <code>src/shell/navigation.tsx</code>,
+        and replace <code>src/features/home/home-page.tsx</code>.
       </>
     ),
   },
@@ -60,7 +70,8 @@ export function HomePage() {
       <PageHeader title="Start a new app" />
       <div className="space-y-6">
         <p className="-mt-4 text-muted">
-          It already installs, works offline and updates itself. Five steps make it yours.
+          It already installs, works offline and updates itself. Six steps make it yours, with the
+          details in the README.
         </p>
         <InstallCard />
         <ol className="divide-y divide-line rounded-card border border-line bg-surface">

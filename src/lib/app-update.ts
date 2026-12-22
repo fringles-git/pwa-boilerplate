@@ -1,7 +1,8 @@
 import { externalValue } from "./external-value";
 
 // A new version of the app downloads in the background, then waits. The user chooses when to
-// reload, so nothing they are typing is lost.
+// reload, so nothing they are typing is lost. With `registerType: "autoUpdate"` in vite.config.ts,
+// it applies at once instead.
 
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -12,15 +13,23 @@ const markReady = () => updateReady.set(true);
 /** Looks for new versions, also while the app stays open. Call once, at startup. */
 export async function watchForUpdates(): Promise<void> {
   if (!("serviceWorker" in navigator)) return;
+  // Without a controller this is the first visit, whose worker takes over without a reload.
+  if (__AUTO_UPDATE__ && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), {
+      once: true,
+    });
+  }
   const registration = await navigator.serviceWorker.ready;
 
-  if (registration.waiting) markReady();
-  registration.addEventListener("updatefound", () => {
-    const worker = registration.installing;
-    worker?.addEventListener("statechange", () => {
-      if (worker.state === "installed") markReady();
+  if (!__AUTO_UPDATE__) {
+    if (registration.waiting) markReady();
+    registration.addEventListener("updatefound", () => {
+      const worker = registration.installing;
+      worker?.addEventListener("statechange", () => {
+        if (worker.state === "installed") markReady();
+      });
     });
-  });
+  }
 
   // The browser only looks for a new version when a page loads.
   let lastCheck = Date.now();

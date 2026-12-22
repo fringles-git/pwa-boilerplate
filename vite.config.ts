@@ -14,6 +14,12 @@ import { createSyncStub } from "./server/sync-stub";
 import { isHue, saveTheme } from "./scripts/theme";
 import { APP } from "./src/app";
 
+/**
+ * When a new version applies. "prompt": when the user agrees to reload, so nothing they are typing
+ * is lost. "autoUpdate": as soon as it is downloaded, by reloading every open page.
+ */
+const registerType: "prompt" | "autoUpdate" = "prompt";
+
 /** Package version plus the commit, so a bug report names one exact build. */
 function appVersion(): string {
   try {
@@ -121,6 +127,7 @@ const syncStub: Plugin = {
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
+    __AUTO_UPDATE__: JSON.stringify((registerType as string) === "autoUpdate"),
   },
   test: {
     include: ["src/**/*.test.ts", "server/**/*.test.ts", "scripts/**/*.test.ts"],
@@ -135,9 +142,7 @@ export default defineConfig({
     themeSaver,
     tailwindcss(),
     VitePWA({
-      // A new version waits until the user reloads (src/lib/app-update.ts). Replacing the files of
-      // an open page would force a reload on its next navigation, and lose what is being typed.
-      registerType: "prompt",
+      registerType,
       // Everything is in `globPatterns` already.
       includeManifestIcons: false,
       manifest: {
