@@ -160,6 +160,7 @@ Installing needs HTTPS, everywhere but on `localhost`. On a host other than this
 - `manifest.webmanifest` as `application/manifest+json`.
 - `index.html` for every address that is not a file.
 - The Content-Security-Policy below.
+- `Strict-Transport-Security: max-age=31536000`, once the site works over HTTPS: browsers then refuse plain HTTP for a year.
 
 The Content-Security-Policy refuses every script that is not the app's. The one inline script, which applies the theme before the first paint, is allowed by a hash that the server computes from the build: there is nothing to update by hand. On another host, send the policy that `pnpm build` prints. It keeps `'unsafe-inline'` for styles, since ui-sdk adds `<style>` elements. If the app calls another origin, list it in `CSP_CONNECT_SRC`.
 

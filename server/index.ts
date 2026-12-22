@@ -58,6 +58,8 @@ const securityHeaders = {
     page.content.toString(),
     process.env.CSP_CONNECT_SRC?.split(" ").filter(Boolean),
   ),
+  // Browsers ignore it over plain HTTP, so it does nothing on localhost.
+  "strict-transport-security": "max-age=31536000",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-content-type-options": "nosniff",
 };
