@@ -73,7 +73,7 @@ The example forgets everything when it stops, and checks nobody's identity: neve
 - `src/store/ui.ts`: preferences of this device, in local storage. Never the app's data.
 - `server/`: the production server, its Content-Security-Policy and the sync example.
 
-`@ui-sdk` is a beta, so its versions are exact: read its changelog before updating.
+`@ui-sdk` is a beta: any release can break something, so read its changelog before `pnpm update`. Until then, `pnpm-lock.yaml` keeps the installed version.
 
 ## Data
 
@@ -160,6 +160,7 @@ Installing needs HTTPS, everywhere but on `localhost`. On a host other than this
 - `manifest.webmanifest` as `application/manifest+json`.
 - `index.html` for every address that is not a file.
 - The Content-Security-Policy below.
+- `Strict-Transport-Security: max-age=31536000`, once the site works over HTTPS: browsers then refuse plain HTTP for a year.
 
 The Content-Security-Policy refuses every script that is not the app's. The one inline script, which applies the theme before the first paint, is allowed by a hash that the server computes from the build: there is nothing to update by hand. On another host, send the policy that `pnpm build` prints. It keeps `'unsafe-inline'` for styles, since ui-sdk adds `<style>` elements. If the app calls another origin, list it in `CSP_CONNECT_SRC`.
 

@@ -12,4 +12,5 @@ First version, rebuilt from `pwa-boilerplate-old`:
 - Start page that sets up a new app in five screens, in development, and saves `app.config.json`. No sample feature to remove.
 - Responsive shell: side navigation, or a bar at the bottom of small screens.
 - Offline badge, install invitation and update notice.
-- Production server that sends the Content-Security-Policy with the hash of the inline script.
+- Production server that sends the Content-Security-Policy with the hash of the inline script, and `Strict-Transport-Security`.
+- Dependabot: monthly updates, with `@ui-sdk` betas apart.
