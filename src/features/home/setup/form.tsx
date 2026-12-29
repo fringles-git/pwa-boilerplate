@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@ui-sdk/react/button";
+import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/react/field";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
 import { toast } from "@ui-sdk/react/toast";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { z } from "zod";
 import appConfig from "../../../../app.config.json" with { type: "json" };
 import type { Config } from "../../../../scripts/app-config";
@@ -158,6 +159,25 @@ export function Disclosure({ label, children }: { label: string; children: React
       </summary>
       <div className="space-y-5 pt-3">{children}</div>
     </details>
+  );
+}
+
+interface OptionProps {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+}
+
+export function Option({ checked, onChange, children }: OptionProps) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2">
+      <Checkbox checked={checked} onCheckedChange={(next) => onChange(next === true)}>
+        <CheckboxIndicator>
+          <Check aria-hidden="true" />
+        </CheckboxIndicator>
+      </Checkbox>
+      {children}
+    </label>
   );
 }
 

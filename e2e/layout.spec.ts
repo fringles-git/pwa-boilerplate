@@ -93,3 +93,31 @@ for (const width of [320, 768, 1280]) {
     });
   }
 }
+
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("buttons are at least 44px high", async ({ page }) => {
+    await page.goto("/settings");
+    await expect(heading(page)).toBeVisible();
+    for (const button of await page.locator("main button:visible").all()) {
+      expect((await button.boundingBox())!.height, await button.innerText()).toBeGreaterThanOrEqual(
+        44,
+      );
+    }
+  });
+});
+
+test("the page stays clear of the window's buttons when the app draws the title bar", async ({
+  page,
+}) => {
+  await page.goto("/settings");
+  await expect(heading(page)).toBeVisible();
+  // Browsers only set the size of the title bar in an installed app.
+  await page.addStyleTag({ content: ":root { --title-bar: 33px !important }" });
+  for (const scroll of [0, 300]) {
+    await page.evaluate((top) => window.scrollTo(0, top), scroll);
+    expect((await page.locator("header").first().boundingBox())!.y).toBeGreaterThanOrEqual(33);
+  }
+  expect(await horizontalOverflow(page)).toBe(0);
+});

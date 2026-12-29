@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Changed:** the manifest's `id` is the app's `id` instead of `/`, so that two apps can be installed from `localhost`. To browsers, it is another app: on a live one, set it back to `/` in `vite.config.ts`.
+- Links to the installed app open in the window it already has, without a reload. See `reuseWindow`.
+- Shortcuts in the menu of the app's icon, and `ownTitleBar` to use the space of the title bar on computers. The setup has all three.
+- Pages fade into each other, unless the device asks for less motion.
+- Buttons and fields are 44px high on touch screens.
+- The description is in the page itself, for search engines and link previews.
 - The setup has an end: its last screen installs the app, downloads it built as a .zip, and opens it.
 - Fixed: the app could not be installed from `pnpm dev`.
 - Fixed: the page could go blank after renaming the app in the setup.

@@ -13,6 +13,8 @@ export const APP = {
   hue,
   /** How the installed app opens. */
   display: window.display,
+  /** The page it opens on. */
+  startUrl: window.startUrl,
   /** The color itself, for the manifest. */
   accent: accentColor(hue),
   /** Page background, for the manifest and the browser's bars. */

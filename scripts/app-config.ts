@@ -45,10 +45,20 @@ export const WindowSchema = z
     startUrl: path,
     scope: path,
     categories: z.array(z.string().trim().min(1)),
+    /** Links to the installed app open in the window it already has. */
+    reuseWindow: z.boolean(),
+    /** On computers, the app draws the top of its window. Only with a window of its own. */
+    ownTitleBar: z.boolean(),
+    /** Pages in the menu of the app's icon. */
+    shortcuts: z.array(z.object({ name: text("Enter a name."), url: path })),
   })
   .refine(({ startUrl, scope }) => startUrl.startsWith(scope), {
     path: ["startUrl"],
     message: "The start page must be inside the scope.",
+  })
+  .refine(({ shortcuts, scope }) => shortcuts.every(({ url }) => url.startsWith(scope)), {
+    path: ["shortcuts"],
+    message: "Shortcuts must be inside the scope.",
   });
 
 export const UpdatesSchema = z.object({

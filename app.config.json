@@ -10,7 +10,10 @@
     "orientation": "any",
     "startUrl": "/",
     "scope": "/",
-    "categories": []
+    "categories": [],
+    "reuseWindow": true,
+    "ownTitleBar": false,
+    "shortcuts": [{ "name": "Settings", "url": "/settings" }]
   },
   "updates": {
     "registerType": "prompt",

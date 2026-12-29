@@ -68,15 +68,18 @@ it("changes nothing when a value is not valid or the icons cannot be rendered", 
   expect(await readAll()).toEqual(before);
 });
 
-it("accepts only paths of the app, with the start page in the scope", () => {
+it("accepts only paths of the app, with the start page and shortcuts in the scope", () => {
+  const inScope = { scope: "/app/", startUrl: "/app/home", shortcuts: [] };
   const valid = (changes: object) =>
-    WindowSchema.safeParse({ ...config.window, scope: "/app/", startUrl: "/app/home", ...changes })
-      .success;
+    WindowSchema.safeParse({ ...config.window, ...inScope, ...changes }).success;
   expect(valid({})).toBe(true);
   expect(valid({ scope: "/", startUrl: "/?from=home" })).toBe(true);
   for (const startUrl of ["", "app", "//evil.test", "/\\evil.test", "https://evil.test/", "/"]) {
     expect(valid({ startUrl }), startUrl).toBe(false);
   }
+  expect(valid({ shortcuts: [{ name: "New", url: "/app/new" }] })).toBe(true);
+  expect(valid({ shortcuts: [{ name: "New", url: "/new" }] })).toBe(false);
+  expect(valid({ shortcuts: [{ name: "", url: "/app/new" }] })).toBe(false);
 });
 
 it("leaves chosen addresses to the server, but never the whole app", () => {
