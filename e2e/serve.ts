@@ -68,7 +68,10 @@ async function serveBase() {
   );
   const [code] = await once(run("pnpm build", {}, copy), "exit");
   if (code !== 0) process.exit(1);
-  run("node server/index.ts", { PORT: `${BASE_PORT}` }, copy).on("exit", () => process.exit(1));
+  // As hosts that load the file themselves do.
+  run(`node -e "require('./server/start.js')"`, { PORT: `${BASE_PORT}` }, copy).on("exit", () =>
+    process.exit(1),
+  );
   await answer(BASE_PORT, "/app/");
 }
 

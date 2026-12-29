@@ -1,6 +1,6 @@
 # Deploy
 
-`pnpm build`, then `pnpm start`. `server/index.ts` works on any Node.js host, and only needs `dist/`, `server/` and `package.json`: no `node_modules`. It serves the app with its cache and security headers, on `PORT`. Its other options are at the top of the file.
+`pnpm build`, then `pnpm start`. `server/index.ts` works on any Node.js host, and only needs `dist/`, `server/` and `package.json`: no `node_modules`. A host that asks for a JavaScript file to start, such as Hostinger, takes `server/start.js`. It serves the app with its cache and security headers, on `PORT`. Its other options are at the top of the file.
 
 `site`, in `app.config.json`, says where the app goes:
 
