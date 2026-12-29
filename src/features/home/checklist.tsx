@@ -40,8 +40,8 @@ const TASKS: { id: string; title: string; description: ReactNode }[] = [
     description: (
       <>
         Replace <code>src/features/home/home-page.tsx</code>, take pictures for the install dialog
-        with <code>pnpm screenshots</code>, then run <code>pnpm start</code> on a host with HTTPS,
-        which installing needs.
+        with <code>pnpm screenshots</code>, then run <code>pnpm build</code> and{" "}
+        <code>pnpm start</code> on a host with HTTPS, which installing needs.
       </>
     ),
   },

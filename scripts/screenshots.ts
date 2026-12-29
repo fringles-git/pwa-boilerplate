@@ -1,5 +1,5 @@
 // Takes the pictures of the browser's install dialog from the build, with Playwright's Chromium:
-// `pnpm build && pnpm screenshots`. Shows the home page, and those you name: `pnpm screenshots settings`.
+// `pnpm screenshots`. Shows the home page, and those you name: `pnpm screenshots settings`.
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

@@ -3,7 +3,7 @@
 ## Unreleased
 
 - `pnpm screenshots` takes the pictures of the app that browsers show when installing. They stay out of the offline files.
-- An update downloads what changed in the app, no longer its libraries too.
+- An update downloads the libraries again only when it uses something new from one.
 - Fixed: an app installed with `minimal-ui` or `fullscreen` still offered to install itself.
 - The README explains how to publish to the stores with PWABuilder.
 - `pnpm check` also checks the types, with type-aware lint rules, so there is no `typecheck` script anymore.

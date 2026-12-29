@@ -38,7 +38,7 @@ The tests of saving, import, export and sync bring their own entity and page, in
 | `test`        | Unit tests                                                       |
 | `test:e2e`    | Playwright tests, against the production build and server        |
 | `icons`       | Renders the PNG icons from `public/icon.svg`                     |
-| `screenshots` | Pictures of the app for the install dialog. Run `build` first    |
+| `screenshots` | Builds, and takes pictures of the app for the install dialog     |
 | `theme`       | Changes the color of the app, its manifest and its icons         |
 
 ### Preview the build
@@ -204,8 +204,7 @@ Android crops `icon-maskable-512.png` to its own shape. In Chrome's DevTools, Ap
 Chrome and Edge show them in the install dialog, and stores ask for them. Once your app has its own pages:
 
 ```sh
-pnpm build
-pnpm screenshots settings   # the home page, plus the pages you name
+pnpm screenshots settings   # builds, then takes the home page, plus the pages you name
 pnpm build                  # adds them to the manifest
 ```
 

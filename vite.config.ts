@@ -19,6 +19,8 @@ import { APP } from "./src/app";
 /** The choices made on the start page. Stops here if app.config.json has a mistake. */
 const { window, updates } = ConfigSchema.parse(appConfig);
 
+const pictures = screenshots("public");
+
 /** Package version plus the commit, so a bug report names one exact build. */
 function appVersion(): string {
   try {
@@ -108,7 +110,8 @@ export default defineConfig({
       output: {
         // Whatever the files, src/lib/zod-csp.ts must run before the first schema.
         strictExecutionOrder: true,
-        // The libraries of the first page apart: an update of the app does not download them again.
+        // The libraries of the first page apart: an update only downloads them again
+        // when it uses something new from one.
         codeSplitting: {
           groups: [
             {
@@ -152,7 +155,7 @@ export default defineConfig({
         ...(window.categories.length > 0 && { categories: window.categories }),
         theme_color: APP.accent,
         background_color: APP.colors.light,
-        screenshots: screenshots("public"),
+        ...(pictures.length > 0 && { screenshots: pictures }),
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
