@@ -259,7 +259,7 @@ They land in `public/screenshots/`, wide for computers and narrow for phones. Th
   "remote": [{ "url": "https://images.example.com/avatars/", "strategy": "refresh" }]
   ```
 
-  The Content-Security-Policy then allows that site for images, fonts, media and requests, and no other. Do not list an API that answers differently to each user: the next one on the device could see the answers. Records belong in [Data](#data), which is offline already.
+  The Content-Security-Policy then allows that site for images, fonts, media and requests, and no other. If the site allows it (CORS), add `crossOrigin="anonymous"` to the `<img>`: Chromium counts files it cannot read as several megabytes each. Do not list an API that answers differently to each user: the next one on the device could see the answers. Records belong in [Data](#data), which is offline already.
 
 An app left open looks for a new version every hour.
 
