@@ -9,7 +9,7 @@ import { saveConfig } from "./save-config.ts";
 export const setup: Plugin = {
   name: "setup",
   apply: "serve",
-  configureServer({ config: { root }, middlewares }) {
+  configureServer({ config: { root, base }, middlewares }) {
     const actions: Record<string, (request: IncomingMessage) => Promise<Buffer | string>> = {
       "/save": async (request) => {
         const { changes, icon } = (await json(request)) as {
@@ -20,7 +20,7 @@ export const setup: Plugin = {
       },
       "/download": () => packageApp(root),
     };
-    middlewares.use("/__setup", (request, response, next) => {
+    middlewares.use(`${base}__setup`, (request, response, next) => {
       const action = actions[request.url ?? ""];
       // Other sites open in the browser can reach this server too.
       const allowed =

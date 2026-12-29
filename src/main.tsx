@@ -15,6 +15,7 @@ import "./styles.css";
 
 const router = createRouter({
   routeTree,
+  basepath: import.meta.env.BASE_URL,
   defaultErrorComponent: ErrorPage,
   defaultNotFoundComponent: NotFoundPage,
   scrollRestoration: true,

@@ -9,6 +9,7 @@ import { ButtonLink } from "../../../ui/button-link";
 import { Checklist } from "../checklist";
 import type { Steps } from "../steps";
 import { Disclosure, stepLink } from "./form";
+import { asset } from "../../../lib/asset";
 
 function DownloadApp() {
   const [building, setBuilding] = useState(false);
@@ -16,7 +17,7 @@ function DownloadApp() {
   async function build() {
     setBuilding(true);
     try {
-      const response = await fetch("/__setup/download", { method: "POST" });
+      const response = await fetch(asset("__setup/download"), { method: "POST" });
       if (!response.ok) throw new Error(await response.text());
       download(`${APP.id}.zip`, new Blob([await response.blob()], { type: "application/zip" }));
       toast.success(`${APP.id}.zip is in your downloads.`);

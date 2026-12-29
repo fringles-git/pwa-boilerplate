@@ -9,6 +9,7 @@ import { z } from "zod";
 import appConfig from "../../../../app.config.json" with { type: "json" };
 import type { Config } from "../../../../scripts/app-config";
 import { ButtonLink } from "../../../ui/button-link";
+import { asset } from "../../../lib/asset";
 
 /** The settings as they are saved. The page reloads when they change. */
 export const saved = appConfig as Config;
@@ -86,7 +87,7 @@ export function StepForm<T>(props: StepFormProps<T>) {
     }
     setSaving(true);
     try {
-      const response = await fetch("/__setup/save", {
+      const response = await fetch(asset("__setup/save"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(toRequest(parsed.data)),

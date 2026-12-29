@@ -7,6 +7,7 @@ import { Toaster } from "../ui/toaster";
 import { Navigation } from "./navigation";
 import { OfflineBadge } from "./offline-badge";
 import { UpdateNotice } from "./update-notice";
+import { asset } from "../lib/asset";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -24,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           to="/"
           className="flex min-h-14 min-w-0 items-center gap-2.5 rounded-control font-semibold tracking-tight md:min-h-11 md:px-2"
         >
-          <img src="/icon.svg" alt="" width={28} height={28} />
+          <img src={asset("icon.svg")} alt="" width={28} height={28} />
           <span className="truncate" translate="no">
             {APP.name}
           </span>

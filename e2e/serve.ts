@@ -1,14 +1,19 @@
-// Builds and serves both versions of the app that the tests use, and the development server of a
+// Builds and serves the versions of the app that the tests use, and the development server of a
 // copy of the project, side by side to save time.
 import { execSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { cpSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { APP_PORT, RECORDS_PORT, SETUP_PORT } from "./ports.ts";
+import { APP_PORT, BASE_PORT, RECORDS_PORT, SETUP_PORT } from "./ports.ts";
 
 const VERSIONS: { build: string; env: Record<string, string> }[] = [
   { build: "vp build", env: { PORT: `${APP_PORT}` } },
+  {
+    // In a folder of its domain. The lock is for builds that write to the same place.
+    build: "vp build --outDir dist-base --bypass-lock",
+    env: { PORT: `${BASE_PORT}`, DIST: "dist-base", APP_BASE: "/app/" },
+  },
   {
     // With records to test, sync on, and a server that answers it. See e2e/vite.config.ts.
     build: "vp build --config e2e/vite.config.ts",
@@ -24,8 +29,8 @@ const VERSIONS: { build: string; env: Record<string, string> }[] = [
 const run = (command: string, env: Record<string, string>, cwd = process.cwd()) =>
   spawn(command, { shell: true, stdio: "inherit", cwd, env: { ...process.env, ...env } });
 
-const answer = async (port: number | string) => {
-  while (!(await fetch(`http://localhost:${port}`).catch(() => null))?.ok) {
+const answer = async (port: number | string, path = "/") => {
+  while (!(await fetch(`http://localhost:${port}${path}`).catch(() => null))?.ok) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 };
@@ -57,5 +62,5 @@ await setupServed;
 for (const { env } of VERSIONS) {
   run("node server/index.ts", env).on("exit", () => process.exit(1));
   // One after the other: Playwright starts the tests once the last one answers.
-  await answer(env.PORT!);
+  await answer(env.PORT!, env.APP_BASE);
 }

@@ -19,6 +19,6 @@ it("reads the size of each picture, and leaves other files out", async () => {
   await copyFile("public/icon-192.png", join(folder, "screenshots/a.png"));
   await writeFile(join(folder, "screenshots/notes.txt"), "");
   expect(screenshots(folder)).toEqual([
-    { src: "/screenshots/a.png", sizes: "192x192", type: "image/png", form_factor: "narrow" },
+    { src: "screenshots/a.png", sizes: "192x192", type: "image/png", form_factor: "narrow" },
   ]);
 });
