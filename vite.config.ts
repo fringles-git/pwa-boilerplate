@@ -17,7 +17,7 @@ import { setup } from "./scripts/setup";
 import { APP } from "./src/app";
 
 /** The choices made on the start page. Stops here if app.config.json has a mistake. */
-const { window, updates, site } = ConfigSchema.parse(appConfig);
+const { window, updates, site, manifest: extraFields } = ConfigSchema.parse(appConfig);
 
 const base = process.env.APP_BASE ?? site.base;
 /** Address on the domain of a page of the app. */
@@ -160,6 +160,7 @@ const manifest: Partial<ManifestOptions> = {
     },
     { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
   ],
+  ...extraFields,
 };
 
 /**

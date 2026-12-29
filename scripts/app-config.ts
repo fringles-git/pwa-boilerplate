@@ -85,6 +85,8 @@ export const ConfigSchema = NameSchema.extend({
   window: WindowSchema,
   updates: UpdatesSchema,
   site: SiteSchema,
+  /** Other fields of the manifest, as they are. They replace those the app sets. */
+  manifest: z.record(z.string(), z.unknown()),
 });
 export type Config = z.infer<typeof ConfigSchema>;
 
