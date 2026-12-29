@@ -777,8 +777,8 @@ packages:
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
-  '@isaacs/nonrecursive-glob-match@1.1.9':
-    resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
+  '@isaacs/nonrecursive-glob-match@1.1.13':
+    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2298,8 +2298,8 @@ packages:
     resolution: {integrity: sha512-w9UMqWwJxHNOvoNzSJ2oPF5wvYcvP7jUvYzhp67yEhTi17ZDBBC1z9pTdGuzjD+EFIqLSYRweZjqfiPzQ06Ebg==}
     engines: {node: '>= 0.4'}
 
-  glob@15.0.9:
-    resolution: {integrity: sha512-EhPyXcDQZ2vj4bNPJp4+W69z70+i0WgA5CwgQhvGfJ7liP7r2hFHBC3n9W6eS/dxWqOgvWLHDw26W/PO7LVsAA==}
+  glob@15.0.17:
+    resolution: {integrity: sha512-ZClFXPgIQl/n2mIs2fLmWdbzqW73zXTxz3woo0+UkRHC+eN3HqP/y52rWgDtjjXdTJr/lG8gbExvZBAQKWvLHw==}
     engines: {node: 20 || >=22}
 
   globalthis@1.0.4:
@@ -2596,8 +2596,8 @@ packages:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
 
-  minimatch@11.0.19:
-    resolution: {integrity: sha512-k74Kq8GIMPEh/ygepGxIYNv/AMT1lf98ckFRB9HnSAkGdEjyXih2Y+kb/jGLU8myZtadZa2ldDunKROH4rEn6Q==}
+  minimatch@11.0.28:
+    resolution: {integrity: sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==}
     engines: {node: 20 || >=22}
 
   minimatch@5.1.9:
@@ -2678,8 +2678,8 @@ packages:
   path-parse@1.0.7:
     resolution: {integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==}
 
-  path-scurry@4.1.4:
-    resolution: {integrity: sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==}
+  path-scurry@4.1.6:
+    resolution: {integrity: sha512-s/ShmLvkGuw2IJ86bTLN+/CdttmMGWtmRjpgeaWCgisossA+iAxvIGuwaQvmTjNap7GXDgoN6Dan+X9G7z8I1g==}
     engines: {node: 20 || >=22}
 
   pathe@2.0.3:
@@ -2815,14 +2815,14 @@ packages:
     resolution: {integrity: sha512-8YxzXvpSvNitephSjF3hUd6xaNJJx8IPXFldxorGn38OqGkRzzSjtzoa2R5BD54jZrZ7kIb3df+oeOzWXEQ+bw==}
     engines: {node: '>=20.0.0'}
 
-  seroval-plugins@1.9.1:
-    resolution: {integrity: sha512-tu5L02e0+ebhJpw7ODw10mUvGiRiAJxswfW8qqNEyCA+FjXGOutG48e3sp/kkMY9Fs9xrBVs+JI94SNstRTpDw==}
+  seroval-plugins@1.9.4:
+    resolution: {integrity: sha512-+jArv9SjFOmQ8zs+43Hq4RJy4II6vp3y9/dgLOn6Ko2LxJZE5VBlDCL+CF/uQd+TOkckqLy+eXaIMuVRA6i3eA==}
     engines: {node: '>=20'}
     peerDependencies:
       seroval: ^1.8.0
 
-  seroval@1.9.4:
-    resolution: {integrity: sha512-BJkJTbVUlkbQhP5E2ItIL5Ud5wb3wpJTBC0u1SjD/Ga64rhd1pE5M3vUsf8MjNG+neFgJod0zYobrW815qOw4w==}
+  seroval@1.9.11:
+    resolution: {integrity: sha512-SbDssz7shNyIpdgiXXoiJnnYhM20KZwtpcTmBHi0HeKfya/tZp7W37vKWZR8r6s+C9Poz8bf4jSkRFAuFZLMyQ==}
     engines: {node: '>=20'}
 
   set-function-length@1.2.2:
@@ -3979,7 +3979,7 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@isaacs/nonrecursive-glob-match@1.1.9': {}
+  '@isaacs/nonrecursive-glob-match@1.1.13': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -4398,8 +4398,8 @@ snapshots:
       '@tanstack/history': 1.162.6
       cookie-es: 3.1.1
       isbot: 5.2.6
-      seroval: 1.9.4
-      seroval-plugins: 1.9.1(seroval@1.9.4)
+      seroval: 1.9.11
+      seroval-plugins: 1.9.4(seroval@1.9.11)
 
   '@tanstack/router-generator@1.169.3':
     dependencies:
@@ -5139,10 +5139,10 @@ snapshots:
       es-errors: 1.3.0
       get-intrinsic: 1.3.0
 
-  glob@15.0.9:
+  glob@15.0.17:
     dependencies:
-      minimatch: 11.0.19
-      path-scurry: 4.1.4
+      minimatch: 11.0.28
+      path-scurry: 4.1.6
 
   globalthis@1.0.4:
     dependencies:
@@ -5396,9 +5396,9 @@ snapshots:
 
   math-intrinsics@1.1.0: {}
 
-  minimatch@11.0.19:
+  minimatch@11.0.28:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.9
+      '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
   minimatch@5.1.9:
@@ -5488,7 +5488,7 @@ snapshots:
 
   path-parse@1.0.7: {}
 
-  path-scurry@4.1.4: {}
+  path-scurry@4.1.6: {}
 
   pathe@2.0.3: {}
 
@@ -5664,11 +5664,11 @@ snapshots:
 
   serialize-javascript@7.1.5: {}
 
-  seroval-plugins@1.9.1(seroval@1.9.4):
+  seroval-plugins@1.9.4(seroval@1.9.11):
     dependencies:
-      seroval: 1.9.4
+      seroval: 1.9.11
 
-  seroval@1.9.4: {}
+  seroval@1.9.11: {}
 
   set-function-length@1.2.2:
     dependencies:
@@ -6130,7 +6130,7 @@ snapshots:
       eta: 4.6.1
       fast-json-stable-stringify: 2.1.0
       fs-extra: 9.1.0
-      glob: 15.0.9
+      glob: 15.0.17
       pretty-bytes: 5.6.0
       rollup: 4.71.1
       source-map: 0.8.0
