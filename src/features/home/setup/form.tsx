@@ -17,6 +17,8 @@ export interface StepProps {
   next: string;
   /** With the app's id when the step changes it. */
   onSaved: (appId?: string) => void;
+  /** Before `onSaved`, when the server restarts and the page is about to reload. */
+  onRestart: () => void;
 }
 
 /** Address of a screen, for a link or for `navigate`. */
@@ -60,7 +62,7 @@ interface StepFormProps<T> extends Omit<StepProps, "onSaved"> {
 }
 
 export function StepForm<T>(props: StepFormProps<T>) {
-  const { schema, values, toRequest, onSaved, back, next, preview, children } = props;
+  const { schema, values, toRequest, onSaved, onRestart, back, next, preview, children } = props;
   const form = useRef<HTMLFormElement>(null);
   const [attempts, setAttempts] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -83,12 +85,13 @@ export function StepForm<T>(props: StepFormProps<T>) {
     }
     setSaving(true);
     try {
-      const response = await fetch("/__setup", {
+      const response = await fetch("/__setup/save", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(toRequest(parsed.data)),
       });
       if (!response.ok) throw new Error(await response.text());
+      if ((await response.text()) === "restarting") onRestart();
       onSaved(parsed.data);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "This could not be saved.");
@@ -143,10 +146,14 @@ export function StepField({ label, hint, error, children }: StepFieldProps) {
 
 /** What has a good default, out of the way. */
 export function Advanced({ children }: { children: ReactNode }) {
+  return <Disclosure label="Advanced">{children}</Disclosure>;
+}
+
+export function Disclosure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details className="group">
       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control text-sm font-medium text-accent hover:underline [&::-webkit-details-marker]:hidden">
-        Advanced
+        {label}
         <ChevronDown aria-hidden="true" size={16} className="group-open:rotate-180" />
       </summary>
       <div className="space-y-5 pt-3">{children}</div>

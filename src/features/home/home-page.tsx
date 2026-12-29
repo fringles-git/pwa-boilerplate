@@ -1,16 +1,19 @@
 import { lazy, Suspense } from "react";
+import { useSearch } from "@tanstack/react-router";
+import { APP } from "../../app";
 import { InstallCard } from "../../shell/install";
+import { ButtonLink } from "../../ui/button-link";
 import { PageHeader } from "../../ui/page-header";
-import { Checklist } from "./checklist";
 import { useSteps } from "./steps";
 
-/** Screens that save app.config.json, in development. Left out of the build. */
+/** Screens that set the app up, in development. Left out of the build. */
 const Setup = import.meta.env.DEV ? lazy(() => import("./setup/setup")) : null;
 
-/** A guide for whoever starts the app. Replace it with the app's own home page. */
+/** The app's first page, for you to replace. In development, the setup comes before it. */
 export function HomePage() {
   const steps = useSteps();
-  if (Setup) {
+  const { step } = useSearch({ strict: false }) as { step?: string };
+  if (Setup && (step || !steps.isDone("finish"))) {
     return (
       <Suspense>
         <Setup steps={steps} />
@@ -19,13 +22,23 @@ export function HomePage() {
   }
   return (
     <>
-      <PageHeader title="Start a new app" />
+      <img src="/icon.svg" alt="" width={72} height={72} className="mb-5" />
+      <PageHeader title={APP.name} />
       <div className="space-y-6">
-        <p className="-mt-4 text-muted">
-          Run <code>pnpm dev</code> to set the name, icon, window and updates from this page.
-        </p>
+        <p className="-mt-4 text-muted">{APP.description}</p>
         <InstallCard />
-        <Checklist steps={steps} />
+        {import.meta.env.DEV && (
+          <section className="space-y-3 rounded-card border border-dashed border-control p-5">
+            <h2 className="font-semibold">Your app starts here</h2>
+            <p className="text-sm text-muted">
+              Edit <code>src/features/home/home-page.tsx</code> to replace this page. Only you see
+              this box: it is not in the build.
+            </p>
+            <ButtonLink to="/" search={{ step: "name" } as object}>
+              Change the setup
+            </ButtonLink>
+          </section>
+        )}
       </div>
     </>
   );

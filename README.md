@@ -12,12 +12,19 @@ Requires Node.js 24.11 or newer, except 25.
 
 ## Start a new app
 
-Run `pnpm dev` and follow the start page. Its first four screens save your choices in `app.config.json`: name and color, icon, window, updates. The last one lists what is left to do in the code:
+Run `pnpm dev` and follow the start page. Its first four screens save your choices in `app.config.json`: name and color, icon, window, updates. On the last one you can:
+
+- **Install** the app on your device, to see how it looks. That copy only works while `pnpm dev` runs.
+- **Download** it, built, as a .zip with its server and how to upload it. See [Deploy](#deploy).
+- **Finish**, which opens the app's own home page. "Change the setup" there brings the screens back.
+
+Then, in the code:
 
 1. Describe your data in `src/entities.ts`. See [Data](#data).
 2. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
-3. Run `pnpm verify`, then [preview the build](#preview-the-build). In Chrome's DevTools, Application > Manifest lists what prevents installing.
-4. Replace `src/features/home/home-page.tsx`, [take screenshots](#screenshots), and [deploy](#deploy). Then delete the other files of `src/features/home/`, and `scripts/setup.ts` with its import and its line in the `plugins` of `vite.config.ts`. They only run in development, so nothing of them is in a build.
+3. Replace `src/features/home/home-page.tsx`, [take screenshots](#screenshots), and [deploy](#deploy).
+
+Once you no longer need the setup, delete the other files of `src/features/home/`, `e2e/setup.spec.ts`, and `scripts/setup.ts` with its import and its line in the `plugins` of `vite.config.ts`. It only runs in development, so nothing of it is in a build.
 
 Without the browser:
 
@@ -43,7 +50,7 @@ The tests of saving, import, export and sync bring their own entity and page, in
 
 ### Preview the build
 
-`pnpm build && pnpm start`, then open http://localhost:3000. Installing, offline use and updates only work there, not in `pnpm dev`. The server reads `dist/` once, so restart it after each build.
+`pnpm build && pnpm start`, then open http://localhost:3000. Offline use and updates only work there, not in `pnpm dev`, which has no service worker. The server reads `dist/` once, so restart it after each build.
 
 It does not answer `/api/sync`, unless you ask for the in-memory example of `server/sync-stub.ts`, and the app only syncs when built with an address:
 
