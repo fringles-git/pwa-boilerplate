@@ -13,6 +13,12 @@ const CACHE = "public, max-age=31536000, immutable";
 /** Files that make a static host answer as server/index.ts does, by name. */
 export function hostFiles(host: Config["site"]["host"], build: Build): Record<string, string> {
   const { html, policy, base, serverPaths } = build;
+  // They publish the build at the root of a domain, where a page for a folder finds no file.
+  if (["netlify", "cloudflare", "azure"].includes(host) && base !== "/") {
+    throw new Error(
+      `The "${host}" host serves the app from the root of its domain. Set the base to "/", or use the "node" or "github" host for the folder ${base}`,
+    );
+  }
   const security = {
     "Content-Security-Policy": policy,
     "Strict-Transport-Security": "max-age=31536000",
@@ -22,9 +28,9 @@ export function hostFiles(host: Config["site"]["host"], build: Build): Record<st
   const headers = [
     "/*",
     ...Object.entries(security).map(([name, value]) => `  ${name}: ${value}`),
-    `${base}assets/*`,
+    "/assets/*",
     `  Cache-Control: ${CACHE}`,
-    `${base}manifest.webmanifest`,
+    "/manifest.webmanifest",
     "  Content-Type: application/manifest+json",
     "",
   ].join("\n");
@@ -33,7 +39,7 @@ export function hostFiles(host: Config["site"]["host"], build: Build): Record<st
     case "node":
       return {};
     case "netlify":
-      return { _headers: headers, _redirects: `${base}* ${base}index.html 200\n` };
+      return { _headers: headers, _redirects: "/* /index.html 200\n" };
     case "cloudflare":
       // Pages opens index.html for unknown addresses by itself, as long as there is no 404.html.
       return { _headers: headers };
