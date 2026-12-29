@@ -4,6 +4,7 @@
 
 - The setup has an end: its last screen installs the app, downloads it built as a .zip, and opens it.
 - Fixed: the app could not be installed from `pnpm dev`.
+- Fixed: the page could go blank after renaming the app in the setup.
 - Fixed: a click right after saving a screen was lost while the development server restarted.
 - The home page is the start of an app, no longer a list of tasks for its developer.
 - `pnpm screenshots` takes the pictures of the app that browsers show when installing. They stay out of the offline files.

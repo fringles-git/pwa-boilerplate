@@ -7,7 +7,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { VitePWA, type ManifestOptions } from "vite-plugin-pwa";
 import appConfig from "./app.config.json" with { type: "json" };
-import pkg from "./package.json" with { type: "json" };
 import { contentSecurityPolicy } from "./server/csp";
 import { respondWith } from "./server/node";
 import { createSyncStub } from "./server/sync-stub";
@@ -23,6 +22,11 @@ const pictures = screenshots("public");
 
 /** Package version plus the commit, so a bug report names one exact build. */
 function appVersion(): string {
+  // Not imported: the setup changes this file along with app.config.json, and the development
+  // server would restart twice, the second time while the page reloads.
+  const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf8")) as {
+    version: string;
+  };
   try {
     const commit = execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] });
     return `${pkg.version} (${commit.toString().trim()})`;

@@ -6,7 +6,8 @@ test("from the first step to an app that installs and downloads", async ({ page 
   test.setTimeout(90_000);
   const save = page.getByRole("button", { name: "Save and continue" });
 
-  await page.goto("/");
+  // Not "/", which opens the first step that is left: a retry finds the name saved.
+  await page.goto("/?step=name");
   await expect(heading(page)).toHaveText("Name and color");
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("Plant Diary");
   await save.click();
