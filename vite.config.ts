@@ -98,6 +98,8 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(appVersion()),
     __AUTO_UPDATE__: JSON.stringify(updates.registerType === "autoUpdate"),
   },
+  // `vp check` also checks the types.
+  lint: { options: { typeAware: true, typeCheck: true } },
   test: {
     include: ["src/**/*.test.ts", "server/**/*.test.ts", "scripts/**/*.test.ts"],
   },
