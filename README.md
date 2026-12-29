@@ -216,6 +216,20 @@ With `reuseWindow`, `src/lib/launch.ts` opens the linked page in the window that
 
 Android crops `icon-maskable-512.png` to its own shape. In Chrome's DevTools, Application > Manifest > "Show only the minimum safe area for maskable icons" shows whether the drawing fits.
 
+### Share, files and links
+
+"Share the app", in the settings, opens the device's share sheet, or copies the link. `share()`, in `src/lib/share.ts`, does the same for your own pages.
+
+`manifest`, in `app.config.json`, takes any other field of the manifest, as it is. Each needs a page of yours to receive what it brings, so none is set. For example, to be in the share sheet of other apps:
+
+```json
+"manifest": {
+  "share_target": { "action": "/new", "params": { "title": "title", "text": "text", "url": "url" } }
+}
+```
+
+The page `/new` then finds them in its search parameters. `protocol_handlers` works the same way. With `file_handlers`, the files come with the launch: add `files` to what `src/lib/launch.ts` reads. In a [folder of the domain](#deploy), write these addresses in full.
+
 ### Screenshots
 
 Chrome and Edge show them in the install dialog, and stores ask for them. Once your app has its own pages:

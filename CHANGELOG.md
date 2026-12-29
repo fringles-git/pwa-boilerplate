@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- "Share the app" in the settings, and `manifest` in `app.config.json` for any other field: `share_target`, `file_handlers`, `protocol_handlers`.
+- The e2e tests check every page and setup screen with axe.
 - `site`, in `app.config.json`: settings for Netlify, Cloudflare Pages, Azure Static Web Apps and GitHub Pages, and an app in a folder of its domain.
 - VS Code: recommended extensions, and a launch configuration for `pnpm dev`.
 - **Changed:** the manifest's `id` is the app's `id` instead of `/`, so that two apps can be installed from `localhost`. To browsers, it is another app: on a live one, set it back to `/` in `vite.config.ts`.

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { APP } from "../../app";
 import { InstallSetting } from "../../shell/install";
+import { ShareApp } from "../../shell/share-app";
 import { PageHeader } from "../../ui/page-header";
 import { DataSettings } from "./data-settings";
 import { ThemePicker } from "./theme-picker";
@@ -29,6 +30,7 @@ export function SettingsPage() {
             Updates download in the background. Reload when the app offers it to use the new
             version.
           </p>
+          <ShareApp />
         </Section>
       </div>
     </>

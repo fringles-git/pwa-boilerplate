@@ -1,6 +1,9 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, heading, test } from "./test";
 
-// Against the development server of a copy of the project, as the screens change its files.
+// Against the development server of a copy of the project, as the screens change its files. One
+// test at a time: a save restarts the server.
+test.describe.configure({ mode: "default" });
 
 test("from the first step to an app that installs and downloads", async ({ page }) => {
   test.setTimeout(90_000);
@@ -53,4 +56,16 @@ test("from the first step to an app that installs and downloads", async ({ page 
   await expect(heading(page)).toHaveText("Plant Diary");
   await page.getByRole("link", { name: "Change the setup" }).click();
   await expect(heading(page)).toHaveText("Name and color");
+});
+
+test("the screens have no accessibility problem axe can find", async ({ page }) => {
+  for (const step of ["name", "icon", "window", "updates", "finish"]) {
+    await page.goto(`/?step=${step}`);
+    await expect(heading(page)).toBeVisible();
+    for (const summary of await page.locator("main summary").all()) await summary.click();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => [step, id, nodes.map(({ html }) => html)])).toEqual(
+      [],
+    );
+  }
 });
