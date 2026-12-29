@@ -37,7 +37,7 @@ export function useDraft<T extends object>(step: string, initial: T) {
   });
   return {
     draft,
-    change(changes: Partial<T>) {
+    change: (changes: Partial<T>) => {
       const next = { ...draft, ...changes };
       sessionStorage.setItem(key, JSON.stringify(next));
       setDraft(next);

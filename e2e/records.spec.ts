@@ -50,6 +50,7 @@ test("a page that cannot read its data fails alone, and can try again", async ({
   await page.goto("/settings"); // Loads the page again: Dexie answers a repeated query from memory.
   await expect(heading(page)).toHaveText("Settings");
   await page.evaluate(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- put back as it was, never called here
     const { getAll } = IDBIndex.prototype;
     IDBIndex.prototype.getAll = () => {
       throw new Error("Broken database");

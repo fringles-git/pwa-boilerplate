@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `pnpm check` also checks the types, with type-aware lint rules, so there is no `typecheck` script anymore.
+- CI fails when a dependency asks to run a script or to instruct coding agents, until `pnpm approve` records an answer.
+- Requires Node.js 24.11 or newer, except 25, as Vite+ does.
+
 ## 0.1.0
 
 First version, rebuilt from `pwa-boilerplate-old`:

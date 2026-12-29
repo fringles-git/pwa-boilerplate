@@ -26,6 +26,7 @@ let respond: (request: ChangeRequest, signal: AbortSignal) => Response | Promise
 const ok = () => Response.json({ ok: true });
 const fail = (status: number) => new Response(null, { status });
 const titles = () => requests.map((request) => request.record?.title);
+const sortedTitles = () => titles().map(String).sort();
 const online = () => window.dispatchEvent(new Event("online"));
 
 function openDatabase(name: string) {
@@ -145,7 +146,7 @@ describe("sending", () => {
     tab.start();
     await settled(tab);
 
-    expect(titles().sort()).toEqual(expected.sort());
+    expect(sortedTitles()).toEqual(expected.sort());
   });
 
   it("sends a change made to a record while its previous version is in flight", async () => {
@@ -174,7 +175,7 @@ describe("sending", () => {
     second.start();
     await settled(first);
 
-    expect(titles().sort()).toEqual(["A", "B", "C"]);
+    expect(sortedTitles()).toEqual(["A", "B", "C"]);
   });
 
   it("sends what the app saved before sync was turned on, once", async () => {
@@ -215,7 +216,7 @@ describe("failures", () => {
     respond = ok;
     online();
     await settled(tab);
-    expect(titles().sort()).toEqual(["First", "First", "Second", "Third"]);
+    expect(sortedTitles()).toEqual(["First", "First", "Second", "Third"]);
     const [id, retryId] = requests
       .filter((request) => request.record?.title === "First")
       .map((request) => request.changeId);
@@ -304,7 +305,7 @@ describe("signing in", () => {
     await tab.sync.resume();
     await settled(tab);
     expect(await tab.sync.status()).toMatchObject({ unauthorized: false });
-    expect(titles().sort()).toEqual(["First", "First", "Second"]);
+    expect(sortedTitles()).toEqual(["First", "First", "Second"]);
     expect(tokens).toEqual(["expired", "fresh", "fresh"]);
   });
 

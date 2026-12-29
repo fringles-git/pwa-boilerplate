@@ -1,8 +1,14 @@
-minimumReleaseAgeExclude:
-  - lucide-react@1.95.0
-  - zustand@5.1.1
-  - "@vitejs/plugin-react@6.4.0"
 overrides:
   # workbox-build (build-time only) still asks for glob 11, which has open advisories.
   # Remove once workbox-build depends on glob 14 or newer.
   "workbox-build>glob": ^15.0.9
+# What dependencies may do. An entry goes away with its package.
+permissions:
+  unused: prune
+  rules:
+    "@tanstack/react-router":
+      skills: false
+    "@tanstack/router-plugin":
+      skills: false
+    "@ui-sdk/core":
+      skills: false

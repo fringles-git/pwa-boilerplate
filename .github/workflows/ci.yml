@@ -25,10 +25,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # A dependency asks to run a script or to instruct agents: decide with `pnpm approve`.
+      - run: pnpm permissions check
       # Generates src/routeTree.gen.ts, which the checks below need.
       - run: pnpm build
       - run: pnpm check
-      - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
