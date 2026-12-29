@@ -1,78 +1,74 @@
 # PWA Boilerplate
 
-A starter for installable apps that work offline: React 19, TanStack Router, Dexie, Zustand (device preferences), Zod, Tailwind v4 and [ui-sdk](https://ui-sdk.dev).
+A starter for installable apps that work offline, in React 19, TanStack Router, Dexie, Zod and Tailwind v4.
 
 ```sh
 npm install -g pnpm   # then switches to the version pinned in package.json
 pnpm install
-pnpm dev
+pnpm dev              # opens on a setup: name, color, icon, window, updates
 ```
 
 Requires Node.js 24.11 or newer, except 25.
 
+## What you get
+
+Compared with [pwa-starter](https://github.com/pwa-builder/pwa-starter), in its version of July 2026:
+
+- **Offline, with Workbox in the build**. pwa-starter's service worker loads it from Google's CDN.
+- **A strict Content-Security-Policy**: the one inline script is allowed by its SHA-256, computed for you. pwa-starter sends none.
+- **Every icon**: PNG, maskable, SVG and Apple, drawn from one SVG, with their sizes tested. pwa-starter has four PNG, none of them maskable.
+- **Data on the device**, in Dexie: checked by Zod, with migrations, export and import. pwa-starter stores nothing.
+- **Optional sync**, with an outbox and retries. While off, its engine stays out of the build. pwa-starter has none.
+- **Tested in Chromium**: whether it can be installed, offline, updates, and accessibility with axe. pwa-starter has no tests.
+
+## Scripts
+
+| Script        | Purpose                                                       |
+| ------------- | ------------------------------------------------------------- |
+| `dev`         | Development server, with the setup                            |
+| `build`       | Production build, in `dist/`                                  |
+| `start`       | Serves `dist/` as in production, on port 3000                 |
+| `verify`      | Build, format, lint, types and unit tests: run before pushing |
+| `check`       | Format, lint and types                                        |
+| `format`      | Formats the code                                              |
+| `test`        | Unit tests                                                    |
+| `test:e2e`    | Playwright tests, on the production build and server          |
+| `icons`       | Renders the PNG icons from `public/icon.svg`                  |
+| `screenshots` | Takes pictures of the app for the install dialog              |
+| `theme`       | Changes the color of the app, its manifest and its icons      |
+
+## Guides
+
+- [Data](docs/data.md): entities, reads and writes, migrations.
+- [Sync](docs/sync.md): send the data to your server, sign-in.
+- [Deploy](docs/deploy.md): Node.js and static hosts, headers, stores.
+- [PWA](docs/pwa.md): manifest, sharing, screenshots, offline, updates, push.
+
 ## Start a new app
 
-Run `pnpm dev` and follow the start page. Its first four screens save your choices in `app.config.json`: name and color, icon, window, updates. On the last one you can:
+The first four screens of the setup save your choices in `app.config.json`: name and color, icon, window, updates. On the last one you can:
 
 - **Install** the app on your device, to see how it looks. That copy only works while `pnpm dev` runs.
-- **Download** it, built, as a .zip with its server and how to upload it. See [Deploy](#deploy).
+- **Download** it, built, as a .zip with its server and how to upload it. See [Deploy](docs/deploy.md).
 - **Finish**, which opens the app's own home page. "Change the setup" there brings the screens back.
 
 Then, in the code:
 
-1. Describe your data in `src/entities.ts`. See [Data](#data).
+1. Describe your data in `src/entities.ts`. See [Data](docs/data.md).
 2. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
-3. Replace `src/features/home/home-page.tsx`, [take screenshots](#screenshots), and [deploy](#deploy).
+3. Replace `src/features/home/home-page.tsx`, [take screenshots](docs/pwa.md#screenshots), and [deploy](docs/deploy.md).
 
-Once you no longer need the setup, delete the other files of `src/features/home/`, `e2e/setup.spec.ts`, and `scripts/setup.ts` with its import and its line in the `plugins` of `vite.config.ts`. It only runs in development, so nothing of it is in a build.
+### Remove the setup
 
-Without the browser:
+It only runs in development, so nothing of it is in a build. Once you no longer need it, delete the `setup/` folder and the lines marked `setup/` in `vite.config.ts` and `src/routes/index.tsx`. Then run `pnpm format` and `pnpm check`, which finds any you forgot.
 
-- Edit `app.config.json`, described in [PWA](#pwa). Set `name` in `package.json` to the id too.
+### Without the browser
+
+- Edit `app.config.json`, described in [PWA](docs/pwa.md). Set `name` in `package.json` to the id too.
 - `pnpm theme` picks a random color, and `pnpm theme 250` a hue of your choice. Text stays readable with every hue.
 - For an icon of your own, replace `public/icon.svg` and run `pnpm icons`. `icon.padding` and `icon.background` apply where a phone crops it.
 
 The tests of saving, import, export and sync bring their own entity and page, in `e2e/fixture/`, so they keep working whatever your app becomes.
-
-## Scripts
-
-| Script        | Purpose                                                          |
-| ------------- | ---------------------------------------------------------------- |
-| `dev`         | Development server, with the forms of the start page             |
-| `build`       | Production build, in `dist/`                                     |
-| `start`       | Serves `dist/` as in production, on port 3000. Run `build` first |
-| `verify`      | Build, format, lint, types and unit tests, to run before pushing |
-| `test`        | Unit tests                                                       |
-| `test:e2e`    | Playwright tests, against the production build and server        |
-| `icons`       | Renders the PNG icons from `public/icon.svg`                     |
-| `screenshots` | Builds, and takes pictures of the app for the install dialog     |
-| `theme`       | Changes the color of the app, its manifest and its icons         |
-
-### Preview the build
-
-`pnpm build && pnpm start`, then open http://localhost:3000. Offline use and updates only work there, not in `pnpm dev`, which has no service worker. The server reads `dist/` once, so restart it after each build.
-
-It does not answer `/api/sync`, unless you ask for the in-memory example of `server/sync-stub.ts`, and the app only syncs when built with an address:
-
-```sh
-VITE_SYNC_URL=/api/sync pnpm build
-SYNC_STUB=1 pnpm start
-```
-
-In PowerShell:
-
-```powershell
-$env:VITE_SYNC_URL = "/api/sync"; pnpm build
-$env:SYNC_STUB = "1"; pnpm start
-```
-
-The example forgets everything when it stops, and checks nobody's identity: never turn it on in production.
-
-`src/routeTree.gen.ts` is generated by `dev` and `build`, and git-ignored: run one of them before `check` on a fresh clone.
-
-`pnpm check` covers the format, lint and types in one go. `lint`, in `vite.config.ts`, turns on the rules that need types.
-
-`pnpm permissions check` fails when a dependency asks to run a script or to give instructions to coding agents. Answer with `pnpm approve`, which records it in `pnpm-workspace.yaml`. The skills of TanStack Router and ui-sdk are turned off there: `pnpm permissions approve @ui-sdk/core` turns one on.
 
 ## Structure
 
@@ -83,191 +79,13 @@ The example forgets everything when it stops, and checks nobody's identity: neve
 - `src/ui/`: shared components. ui-sdk's own come from their entry, such as `@ui-sdk/react/button`.
 - `src/data/`: the local store, backups and migrations. `src/sync/`: the optional sync module.
 - `src/store/ui.ts`: preferences of this device, in local storage. Never the app's data.
+- `setup/`: the setup of a new app, only in development. See [Remove the setup](#remove-the-setup).
 - `server/`: the production server, its Content-Security-Policy and the sync example.
 
 `@ui-sdk` is a beta: any release can break something, so read its changelog before `pnpm update`. Until then, `pnpm-lock.yaml` keeps the installed version.
 
-## Data
+`src/routeTree.gen.ts` is generated by `dev` and `build`, and git-ignored: run one of them before `check` on a fresh clone.
 
-Records live in IndexedDB. Declare an entity in `src/entities.ts`:
+`pnpm check` covers the format, lint and types in one go. `lint`, in `vite.config.ts`, turns on the rules that need types.
 
-```ts
-export const entities = { tasks: z.object({ title: z.string().trim().min(1) }) };
-export const tables = { tasks: ENTITY_INDEXES, ...SYNC_TABLES };
-```
-
-and use it anywhere:
-
-```tsx
-const tasks = store.collection("tasks");
-
-const all = useLiveQuery(() => tasks.list(), []); // undefined while loading
-const task = await tasks.create({ title: "Hello" }); // adds id, createdAt and updatedAt
-await tasks.update(task.id, { title: "Edited" }); // false if the record is gone
-await deleteWithUndo(tasks, task.id, task.title);
-```
-
-- The schema applies to every write, with its defaults and transforms. `create` and `update` reject when the data does not match, or when the device cannot save, for example because it is full.
-- A schema checks the whole record again on every update and import. Its transforms must give the same result when repeated, like `.trim()`, and keep the type. Its fields must be JSON values, so that a backup can hold them.
-- Reads return records as they were saved, so an old record only gets a new field through a migration.
-- After a delete, move the focus: the button that had it is gone. `e2e/fixture/home-page.tsx` shows how, with `neighborOf` and `focusRecord`.
-- `list()` loads every record. For thousands of them, query `db.table("tasks")` by page.
-- Export, import and erase in the settings cover every entity. An import merges: the newest version of each record wins, nothing is deleted, and a file with one invalid record is refused whole.
-
-### Migrations
-
-Once the app is live, every change to a schema or to `tables` needs a new entry in `migrations`, in `src/entities.ts`:
-
-```ts
-export const migrations: Migration[] = [
-  {
-    version: 2,
-    records: {
-      tasks: (task) => {
-        task.done ??= false; // a new field
-        task.title = task.name; // a renamed one
-        delete task.name;
-      },
-    },
-  },
-  { version: 3, records: {} }, // only a new table or index
-];
-```
-
-The same functions update the database of each device and the backups exported by older versions. A function must depend on nothing but the record it receives. Never edit an entry once it is released.
-
-## Sync
-
-Off by default. To turn it on, set `VITE_SYNC_URL` when building the app. In development:
-
-```sh
-cp .env.example .env.local
-pnpm dev
-```
-
-`server/sync-stub.ts` then answers, from memory. Every write is queued in an outbox and sent in the background, including what the app saved before sync was on. The app shows what is waiting, and what the server refused.
-
-For production, write your own endpoint. `src/sync/contract.ts` is the whole agreement, and the stub shows the rules in 50 lines. It takes a standard `Request`, so it can move to Hono, a Cloudflare Worker or Deno.
-
-- Check who is asking, and store each user's records apart. The stub does neither.
-- Confirm a `changeId` you already have, and ignore a change whose `changedAt` is older than yours.
-- A `delete` may name a record you never saw, and an `upsert` may follow a `delete` (undo).
-- 400, 403, 409, 413 and 422 set the change aside until the user retries. 401 pauses everything and asks to sign in. Anything else is retried, with a growing delay.
-
-**Sync only sends.** Nothing downloads the server's data, so a second device starts empty.
-
-To remove the module: delete `src/sync/`, `server/sync-stub.ts`, and what the type checker then reports.
-
-### Sign-in
-
-Each user has their own local database, so two people on one device never see or send each other's data. Call `switchUser(user.id)` from `src/lib/account.ts` after a sign-in, and `switchUser(null)` after a sign-out: every tab reloads on that user's data. Pass `headers` to `createSync` to send a token. What was created before the first sign-in stays in the signed-out database.
-
-## Deploy
-
-`pnpm build`, then `pnpm start`. `server/index.ts` works on any Node.js host, and only needs `dist/`, `server/` and `package.json`: no `node_modules`. It serves the app with its cache and security headers, on `PORT`. Its other options are at the top of the file.
-
-`site`, in `app.config.json`, says where the app goes:
-
-- **`host`**: `"netlify"`, `"cloudflare"` (Pages) or `"azure"` (Static Web Apps) add the host's own settings to the build, with everything listed below. `"github"` (Pages) adds the page for unknown addresses, but that host sends no headers, so the app has no Content-Security-Policy there. `"node"`, the default, is this server.
-- **`base`**: `"/"`, or the folder of the domain, such as `"/my-app/"` on GitHub Pages. The other addresses in `app.config.json` start from it. `APP_BASE`, when set, replaces it for one build.
-
-Installing needs HTTPS, everywhere but on `localhost`. On any other host, also send:
-
-- `sw.js`, `index.html` and `manifest.webmanifest` with `Cache-Control: no-cache`, or updates arrive late.
-- `manifest.webmanifest` as `application/manifest+json`.
-- `index.html` for every address that is not a file.
-- The Content-Security-Policy below.
-- `Strict-Transport-Security: max-age=31536000`, once the site works over HTTPS: browsers then refuse plain HTTP for a year.
-
-The Content-Security-Policy refuses every script that is not the app's. The one inline script, which applies the theme before the first paint, is allowed by a hash that the server computes from the build: there is nothing to update by hand. On another host, send the policy that `pnpm build` prints. It keeps `'unsafe-inline'` for styles, since ui-sdk adds `<style>` elements. If the app calls another origin, list it in `CSP_CONNECT_SRC`.
-
-### Stores
-
-An installable site needs no store. To be in one too, enter the address of the deployed app at [pwabuilder.com](https://www.pwabuilder.com/): it checks the app, then makes the packages for Google Play, the Microsoft Store and, as an experiment, the App Store.
-
-For Google Play, save the `assetlinks.json` it gives you in `public/.well-known/`, or the app opens with an address bar. `server/index.ts` serves it as it is.
-
-It will suggest more fields for the manifest. Add shortcuts, a share target or file handlers in `vite.config.ts` once a page of your app answers them.
-
-## PWA
-
-The home page invites to install the app where the browser allows it, until it is dismissed. The settings keep the offer. Safari on iOS has no install dialog, so the app explains the Share menu.
-
-The version in the settings is the one in `package.json`, plus the commit it was built from.
-
-### Manifest
-
-`lang`, in `app.config.json`, is the language of the text you write, such as `fr`. A language read from right to left also turns the page around. The starter's own text stays in English until you translate it.
-
-`window`, in `app.config.json`. The names, the description and the colors of the manifest come from the same file.
-
-| Field         | Default      | Change it when                                                                                   |
-| ------------- | ------------ | ------------------------------------------------------------------------------------------------ |
-| `display`     | `standalone` | `minimal-ui` adds back and reload buttons, `fullscreen` suits games.                             |
-| `orientation` | `any`        | The app only works in `portrait` or `landscape`. iOS ignores it.                                 |
-| `startUrl`    | `/`          | The installed app should open on another page.                                                   |
-| `scope`       | `/`          | The app does not own the whole domain. Pages outside it open with browser controls.              |
-| `categories`  | `[]`         | You publish to a store, for example `["productivity"]`.                                          |
-| `reuseWindow` | `true`       | Each link to the installed app should open a window of its own.                                  |
-| `ownTitleBar` | `false`      | On computers, the app should use the space of the title bar. Needs `standalone` or `minimal-ui`. |
-| `shortcuts`   | Settings     | Other pages should be in the menu of the app's icon: `{ "name": "New note", "url": "/new" }`.    |
-
-The manifest's `id` comes from the app's `id`. Leave it alone once the app is live: it is how browsers recognize an installed app, even if its start page changes.
-
-With `reuseWindow`, `src/lib/launch.ts` opens the linked page in the window that is already there, without a reload. The app's icon only brings that window back. With `ownTitleBar`, the user turns it on from the window's title bar, and `--title-bar`, in `src/styles.css`, is the height it takes. Only Chromium browsers have either.
-
-Android crops `icon-maskable-512.png` to its own shape. In Chrome's DevTools, Application > Manifest > "Show only the minimum safe area for maskable icons" shows whether the drawing fits.
-
-### Share, files and links
-
-"Share the app", in the settings, opens the device's share sheet, or copies the link. `share()`, in `src/lib/share.ts`, does the same for your own pages.
-
-`manifest`, in `app.config.json`, takes any other field of the manifest, as it is. Each needs a page of yours to receive what it brings, so none is set. For example, to be in the share sheet of other apps:
-
-```json
-"manifest": {
-  "share_target": { "action": "/new", "params": { "title": "title", "text": "text", "url": "url" } }
-}
-```
-
-The page `/new` then finds them in its search parameters. `protocol_handlers` works the same way. With `file_handlers`, the files come with the launch: add `files` to what `src/lib/launch.ts` reads. In a [folder of the domain](#deploy), write these addresses in full.
-
-### Screenshots
-
-Chrome and Edge show them in the install dialog, and stores ask for them. Once your app has its own pages:
-
-```sh
-pnpm screenshots settings   # builds, then takes the home page, plus the pages you name
-pnpm build                  # adds them to the manifest
-```
-
-They land in `public/screenshots/`, wide for computers and narrow for phones. The app opens empty in them, so replace them with your own pictures if that sells it short: any PNG in that folder is used. Keep one shape for all the wide ones, and one for all the narrow ones. They are never downloaded for offline use.
-
-### Offline and updates
-
-`updates`, in `app.config.json`:
-
-- **`registerType`**: when a new version applies.
-  - `"prompt"`, the default: it waits, and the app offers to reload. Nothing being typed is lost, so keep it for an app with forms.
-  - `"autoUpdate"`: every open page reloads as soon as it is downloaded. Unsaved input is lost.
-- **`files`**: the images and fonts available offline, by extension, besides the scripts, styles, pages and SVG that always are. Everything listed downloads on the first visit, so leave out large files.
-- **`serverPaths`**: addresses starting like this always go to the server instead of opening the app. `/api/` already does. Add any other, such as a sign-in callback.
-
-- **`remote`**: files of other sites, such as avatars, that the app may show. They stay available offline once they have been shown. `"refresh"` shows the kept one at once and updates it, `"network"` only uses it offline:
-
-  ```json
-  "remote": [{ "url": "https://images.example.com/avatars/", "strategy": "refresh" }]
-  ```
-
-  The Content-Security-Policy then allows that site for images, fonts, media and requests, and no other. If the site allows it (CORS), add `crossOrigin="anonymous"` to the `<img>`: Chromium counts files it cannot read as several megabytes each. Do not list an API that answers differently to each user: the next one on the device could see the answers. Records belong in [Data](#data), which is offline already.
-
-An app left open looks for a new version every hour.
-
-The service worker is generated, so there is none to maintain. For events of your own, such as push notifications, create `public/worker-extension.js`. It is a plain script that the build adds to the service worker:
-
-```js
-self.addEventListener("push", (event) => {
-  const { title, body } = event.data.json();
-  event.waitUntil(self.registration.showNotification(title, { body, icon: "icon-192.png" }));
-});
-```
+`pnpm permissions check` fails when a dependency asks to run a script or to give instructions to coding agents. Answer with `pnpm approve`, which records it in `pnpm-workspace.yaml`. The skills of TanStack Router and ui-sdk are turned off there: `pnpm permissions approve @ui-sdk/core` turns one on.

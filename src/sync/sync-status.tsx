@@ -42,7 +42,7 @@ export function SyncStatus({ sync }: { sync: Sync }) {
     <>
       <div role="alert">
         {status?.unauthorized && (
-          // Once the app has a sign-in page, link to it here. See the README.
+          // Once the app has a sign-in page, link to it here. See docs/sync.md.
           <Notice
             action={
               <Button onClick={() => void sync.resume()}>

@@ -13,5 +13,5 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "server", "scripts", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "server", "scripts", "setup", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

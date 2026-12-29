@@ -1,6 +1,6 @@
 import { FieldDescription, FieldLegend, FieldSet } from "@ui-sdk/react/field";
 import { Textarea } from "@ui-sdk/react/textarea";
-import { UpdatesSchema, type Config } from "../../../../scripts/app-config";
+import { UpdatesSchema, type Config } from "../scripts/app-config";
 import {
   Advanced,
   Choices,

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Changed:** the setup of a new app is one folder, `setup/`, that you can delete with the few lines that import it. Its to-do list became links to the guides. In a project already set up, the setup shows once more: open its last screen and finish it.
+- **Changed:** the README is shorter, and the details are in `docs/`.
+- The e2e tests are in five files by subject. Chrome's own check that the app can be installed now runs on the production build too.
+- Removed the `lint` script: `pnpm check` covers it.
 - `lang`, in `app.config.json` and in the setup: the language of the page and the manifest, with its direction.
 - `updates.remote`: files of other sites, allowed by the Content-Security-Policy and kept for offline.
 - `public/worker-extension.js` adds your own events to the service worker, such as push notifications. Changing it updates the installed app like any other change.

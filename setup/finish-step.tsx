@@ -2,14 +2,12 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@ui-sdk/react/button";
 import { toast } from "@ui-sdk/react/toast";
 import { Download } from "lucide-react";
-import { APP } from "../../../app";
-import { download } from "../../../lib/download";
-import { InstallSetting } from "../../../shell/install";
-import { ButtonLink } from "../../../ui/button-link";
-import { Checklist } from "../checklist";
-import type { Steps } from "../steps";
-import { Disclosure, stepLink } from "./form";
-import { asset } from "../../../lib/asset";
+import { APP } from "../src/app";
+import { download } from "../src/lib/download";
+import { InstallSetting } from "../src/shell/install";
+import { ButtonLink } from "../src/ui/button-link";
+import { stepLink } from "./form";
+import { asset } from "../src/lib/asset";
 
 function DownloadApp() {
   const [building, setBuilding] = useState(false);
@@ -37,7 +35,7 @@ function DownloadApp() {
   );
 }
 
-export function FinishStep({ back, steps, onDone }: FinishStepProps) {
+export function FinishStep({ back, onDone }: FinishStepProps) {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
@@ -54,9 +52,24 @@ export function FinishStep({ back, steps, onDone }: FinishStepProps) {
           <DownloadApp />
         </Action>
       </div>
-      <Disclosure label="Next, in the code">
-        <Checklist steps={steps} />
-      </Disclosure>
+      <section className="space-y-3">
+        <h2 className="font-semibold">Next, in the code</h2>
+        <ul className="list-disc space-y-1 ps-5 text-sm text-muted">
+          <li>
+            Describe your data in <code>src/entities.ts</code>: <Guide name="data" />
+          </li>
+          <li>
+            Add your pages in <code>src/routes/</code>, and the main ones to{" "}
+            <code>src/shell/navigation.tsx</code>
+          </li>
+          <li>
+            Take screenshots for the install dialog: <Guide name="pwa" />
+          </li>
+          <li>
+            Try it offline, then put it online: <Guide name="deploy" />
+          </li>
+        </ul>
+      </section>
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
         <ButtonLink {...stepLink(back)}>Back</ButtonLink>
         <Button data-variant="solid" className="ms-auto" onClick={onDone}>
@@ -67,9 +80,21 @@ export function FinishStep({ back, steps, onDone }: FinishStepProps) {
   );
 }
 
+/** Opens the file itself, which the development server serves as text. */
+function Guide({ name }: { name: "data" | "pwa" | "deploy" }) {
+  return (
+    <a
+      href={asset(`docs/${name}.md`)}
+      target="_blank"
+      className="font-medium text-accent underline hover:no-underline"
+    >
+      docs/{name}.md
+    </a>
+  );
+}
+
 interface FinishStepProps {
   back: string;
-  steps: Steps;
   onDone: () => void;
 }
 

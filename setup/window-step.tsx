@@ -1,7 +1,7 @@
 import { FieldControl } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import { Textarea } from "@ui-sdk/react/textarea";
-import { WindowSchema, type Config } from "../../../../scripts/app-config";
+import { WindowSchema, type Config } from "../scripts/app-config";
 import {
   Advanced,
   Choices,

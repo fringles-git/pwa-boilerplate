@@ -1,5 +1,5 @@
 // Gives the app its color: `pnpm theme` picks one at random, `pnpm theme 250` takes a hue from 0 to
-// 359. The start page does the same in development.
+// 359. The setup does the same in development.
 import { join } from "node:path";
 import config from "../app.config.json" with { type: "json" };
 import { randomHue } from "../src/lib/palette.ts";

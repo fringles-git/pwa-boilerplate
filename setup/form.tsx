@@ -6,10 +6,10 @@ import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
 import { toast } from "@ui-sdk/react/toast";
 import { Check, ChevronDown } from "lucide-react";
 import { z } from "zod";
-import appConfig from "../../../../app.config.json" with { type: "json" };
-import type { Config } from "../../../../scripts/app-config";
-import { ButtonLink } from "../../../ui/button-link";
-import { asset } from "../../../lib/asset";
+import appConfig from "../app.config.json" with { type: "json" };
+import type { Config } from "../scripts/app-config";
+import { ButtonLink } from "../src/ui/button-link";
+import { asset } from "../src/lib/asset";
 
 /** The settings as they are saved. The page reloads when they change. */
 export const saved = appConfig as Config;

@@ -1,4 +1,4 @@
-// Builds the app, and packs it with its server. The start page offers it as a download.
+// Builds the app, and packs it with its server. The setup offers it as a download.
 import { execFile } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

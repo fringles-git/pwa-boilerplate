@@ -10,7 +10,6 @@
     "start": "node server/index.ts",
     "test": "vp test",
     "test:e2e": "playwright test",
-    "lint": "vp lint",
     "format": "vp fmt",
     "check": "vp check",
     "verify": "vp build && vp check && vp test",
