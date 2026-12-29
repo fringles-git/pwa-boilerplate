@@ -17,7 +17,7 @@ export function screenshots(publicDir: string) {
       const width = image.readUInt32BE(16);
       const height = image.readUInt32BE(20);
       return {
-        src: `/screenshots/${file}`,
+        src: `screenshots/${file}`,
         sizes: `${width}x${height}`,
         type: "image/png",
         form_factor: width > height ? ("wide" as const) : ("narrow" as const),

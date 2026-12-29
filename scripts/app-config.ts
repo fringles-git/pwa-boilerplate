@@ -71,10 +71,20 @@ export const UpdatesSchema = z.object({
   ),
 });
 
+export const HOSTS = ["node", "netlify", "cloudflare", "azure", "github"] as const;
+
+export const SiteSchema = z.object({
+  /** Folder of the domain that the app is in. The other addresses of this file start from it. */
+  base: path.refine((value) => value.endsWith("/"), "End it with /."),
+  /** Where it goes online. The build adds the settings of the static ones. */
+  host: z.enum(HOSTS),
+});
+
 export const ConfigSchema = NameSchema.extend({
   icon: IconSchema,
   window: WindowSchema,
   updates: UpdatesSchema,
+  site: SiteSchema,
 });
 export type Config = z.infer<typeof ConfigSchema>;
 

@@ -5,6 +5,7 @@ import { InstallCard } from "../../shell/install";
 import { ButtonLink } from "../../ui/button-link";
 import { PageHeader } from "../../ui/page-header";
 import { useSteps } from "./steps";
+import { asset } from "../../lib/asset";
 
 /** Screens that set the app up, in development. Left out of the build. */
 const Setup = import.meta.env.DEV ? lazy(() => import("./setup/setup")) : null;
@@ -22,7 +23,7 @@ export function HomePage() {
   }
   return (
     <>
-      <img src="/icon.svg" alt="" width={72} height={72} className="mb-5" />
+      <img src={asset("icon.svg")} alt="" width={72} height={72} className="mb-5" />
       <PageHeader title={APP.name} />
       <div className="space-y-6">
         <p className="-mt-4 text-muted">{APP.description}</p>

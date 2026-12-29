@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite-plus";
 import react from "@vitejs/plugin-react";
@@ -11,12 +11,17 @@ import { contentSecurityPolicy } from "./server/csp";
 import { respondWith } from "./server/node";
 import { createSyncStub } from "./server/sync-stub";
 import { ConfigSchema, startsWith } from "./scripts/app-config";
+import { hostFiles } from "./scripts/hosts";
 import { screenshots } from "./scripts/manifest";
 import { setup } from "./scripts/setup";
 import { APP } from "./src/app";
 
 /** The choices made on the start page. Stops here if app.config.json has a mistake. */
-const { window, updates } = ConfigSchema.parse(appConfig);
+const { window, updates, site } = ConfigSchema.parse(appConfig);
+
+const base = process.env.APP_BASE ?? site.base;
+/** Address on the domain of a page of the app. */
+const at = (path: string) => base + path.slice(1);
 
 const pictures = screenshots("public");
 
@@ -70,12 +75,12 @@ const headTags: Plugin = {
   ],
 };
 
-/** Prints the policy for hosts other than server/index.ts, which works it out by itself. */
-function printPolicy(): Plugin {
+/** Adds the settings of the host, and prints the policy for one that has no preset. */
+function forHost(): Plugin {
   let page = "";
   let connect: string[] = [];
   return {
-    name: "print-csp",
+    name: "for-host",
     apply: "build",
     configResolved({ root, build, env }) {
       page = resolve(root, build.outDir, "index.html");
@@ -87,7 +92,13 @@ function printPolicy(): Plugin {
       order: "post",
       sequential: true,
       handler() {
-        const policy = contentSecurityPolicy(readFileSync(page, "utf8"), connect);
+        const html = readFileSync(page, "utf8");
+        const policy = contentSecurityPolicy(html, connect);
+        const { serverPaths } = updates;
+        const files = hostFiles(site.host, { html, policy, base, serverPaths });
+        for (const [name, content] of Object.entries(files)) {
+          writeFileSync(resolve(page, "..", name), content);
+        }
         console.log(`\nContent-Security-Policy: ${policy}\n`);
       },
     },
@@ -115,8 +126,8 @@ const manifest: Partial<ManifestOptions> = {
   // How browsers recognize the app once installed. Apart from the start page, which may change.
   id: `/${APP.id}`,
   dir: "ltr",
-  start_url: window.startUrl,
-  scope: window.scope,
+  start_url: at(window.startUrl),
+  scope: at(window.scope),
   display: window.display,
   // Left out for "any", which would turn the app even when the device's rotation is locked.
   ...(window.orientation !== "any" && { orientation: window.orientation }),
@@ -128,8 +139,9 @@ const manifest: Partial<ManifestOptions> = {
     }),
   ...(window.shortcuts.length > 0 && {
     shortcuts: window.shortcuts.map((shortcut) => ({
-      ...shortcut,
-      icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+      name: shortcut.name,
+      url: at(shortcut.url),
+      icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }],
     })),
   }),
   // Never point to a store's app instead.
@@ -138,15 +150,15 @@ const manifest: Partial<ManifestOptions> = {
   background_color: APP.colors.light,
   ...(pictures.length > 0 && { screenshots: pictures }),
   icons: [
-    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
     {
-      src: "/icon-maskable-512.png",
+      src: "icon-maskable-512.png",
       sizes: "512x512",
       type: "image/png",
       purpose: "maskable",
     },
-    { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+    { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
   ],
 };
 
@@ -158,17 +170,22 @@ const manifestInDev: Plugin = {
   name: "manifest-in-dev",
   apply: "serve",
   configureServer({ middlewares }) {
-    middlewares.use("/manifest.webmanifest", (_request, response) => {
+    middlewares.use(at("/manifest.webmanifest"), (_request, response) => {
       response.setHeader("content-type", "application/manifest+json");
       response.end(JSON.stringify(manifest));
     });
   },
   transformIndexHtml: () => [
-    { tag: "link", attrs: { rel: "manifest", href: "/manifest.webmanifest" }, injectTo: "head" },
+    {
+      tag: "link",
+      attrs: { rel: "manifest", href: at("/manifest.webmanifest") },
+      injectTo: "head",
+    },
   ],
 };
 
 export default defineConfig({
+  base,
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
     __AUTO_UPDATE__: JSON.stringify(updates.registerType === "autoUpdate"),
@@ -206,7 +223,7 @@ export default defineConfig({
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
     headTags,
-    printPolicy(),
+    forHost(),
     syncStub,
     manifestInDev,
     setup,
@@ -223,7 +240,7 @@ export default defineConfig({
         // Control the page from the first visit, so it works offline without a reload.
         clientsClaim: true,
         // Opening a server address, such as a sign-in callback, must reach the server.
-        navigateFallbackDenylist: updates.serverPaths.map(startsWith),
+        navigateFallbackDenylist: updates.serverPaths.map((path) => startsWith(at(path))),
       },
     }),
   ],

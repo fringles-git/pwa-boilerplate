@@ -19,5 +19,6 @@
     "registerType": "prompt",
     "files": ["png", "jpg", "webp", "avif", "woff2"],
     "serverPaths": ["/api/"]
-  }
+  },
+  "site": { "base": "/", "host": "node" }
 }

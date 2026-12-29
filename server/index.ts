@@ -53,6 +53,9 @@ const files = new Map(
 const page = files.get("/index.html");
 if (!page) throw new Error(`No index.html in ${dist}. Run the build first.`);
 
+// The build knows which folder of the domain it is for.
+const base = /<script[^>]* src="(\/[^"]*?)assets\//.exec(page.content.toString())?.[1] ?? "/";
+
 const securityHeaders = {
   "content-security-policy": contentSecurityPolicy(
     page.content.toString(),
@@ -69,8 +72,15 @@ const syncStub =
   process.env.SYNC_STUB === "1" ? (await import("./sync-stub.ts")).createSyncStub() : undefined;
 
 const server = createServer((request, response) => {
-  const path = (request.url ?? "/").split("?")[0]!;
+  const address = (request.url ?? "/").split("?")[0]!;
   for (const [name, value] of Object.entries(securityHeaders)) response.setHeader(name, value);
+
+  if (!address.startsWith(base)) {
+    const missesSlash = `${address}/` === base;
+    response.writeHead(missesSlash ? 302 : 404, missesSlash ? { location: base } : {}).end();
+    return;
+  }
+  const path = address.slice(base.length - 1);
 
   if (path.startsWith("/api/")) {
     if (path === "/api/sync" && syncStub) {

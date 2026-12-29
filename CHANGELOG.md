@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `site`, in `app.config.json`: settings for Netlify, Cloudflare Pages, Azure Static Web Apps and GitHub Pages, and an app in a folder of its domain.
+- VS Code: recommended extensions, and a launch configuration for `pnpm dev`.
 - **Changed:** the manifest's `id` is the app's `id` instead of `/`, so that two apps can be installed from `localhost`. To browsers, it is another app: on a live one, set it back to `/` in `vite.config.ts`.
 - Links to the installed app open in the window it already has, without a reload. See `reuseWindow`.
 - Shortcuts in the menu of the app's icon, and `ownTitleBar` to use the space of the title bar on computers. The setup has all three.

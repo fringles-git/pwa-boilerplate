@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import type { Config } from "../../../../scripts/app-config";
 import { accentColor, iconColors } from "../../../lib/palette";
 import { saved } from "./form";
+import { asset } from "../../../lib/asset";
 
 /** The icon in use, as text. Empty while it loads. */
 export function useSavedIcon(): string {
   const [svg, setSvg] = useState("");
   useEffect(() => {
-    fetch("/icon.svg")
+    fetch(asset("icon.svg"))
       .then((response) => response.text())
       .then(setSvg, () => {});
   }, []);
