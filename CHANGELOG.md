@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `pnpm screenshots` takes the pictures of the app that browsers show when installing. They stay out of the offline files.
+- An update downloads the libraries again only when it uses something new from one.
+- Fixed: an app installed with `minimal-ui` or `fullscreen` still offered to install itself.
+- The README explains how to publish to the stores with PWABuilder.
 - `pnpm check` also checks the types, with type-aware lint rules, so there is no `typecheck` script anymore.
 - CI fails when a dependency asks to run a script or to instruct coding agents, until `pnpm approve` records an answer.
 - Requires Node.js 24.11 or newer, except 25, as Vite+ does.

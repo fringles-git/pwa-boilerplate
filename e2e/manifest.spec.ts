@@ -1,5 +1,15 @@
 import { expect, test } from "./test";
 
+test("the manifest has what stores ask of every app", async ({ request }) => {
+  // What pwabuilder.com requires or recommends, but screenshots, which need a finished app, and the
+  // orientation, left out on purpose when it is "any".
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  const fields = ["id", "name", "short_name", "description", "lang", "start_url", "scope"];
+  for (const field of [...fields, "display", "theme_color", "background_color"]) {
+    expect(manifest[field], field).toEqual(expect.stringMatching(/./));
+  }
+});
+
 test("every PNG icon exists at its declared size", async ({ page }) => {
   await page.goto("/");
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();

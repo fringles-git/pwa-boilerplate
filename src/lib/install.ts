@@ -1,3 +1,4 @@
+import { APP } from "../app";
 import { externalValue } from "./external-value";
 
 // Chromium browsers fire `beforeinstallprompt` and let the page open the install dialog. Safari on
@@ -16,8 +17,16 @@ export type InstallState = "none" | "prompt" | "ios" | "installed";
 export const installState = externalValue<InstallState>("none");
 let promptEvent: BeforeInstallPromptEvent | undefined;
 
+// A browser that lacks the display mode of the manifest falls back to another one of these. A page
+// in a tab can be fullscreen too, so that one only counts when the app asks for it.
+const APP_WINDOWS = [
+  "standalone",
+  "minimal-ui",
+  ...(APP.display === "fullscreen" ? ["fullscreen"] : []),
+];
+
 const isInstalled = () =>
-  window.matchMedia("(display-mode: standalone)").matches ||
+  APP_WINDOWS.some((mode) => window.matchMedia(`(display-mode: ${mode})`).matches) ||
   (navigator as { standalone?: boolean }).standalone === true;
 
 const isIos = () =>

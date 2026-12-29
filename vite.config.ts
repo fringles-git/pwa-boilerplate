@@ -12,11 +12,14 @@ import { contentSecurityPolicy } from "./server/csp";
 import { respondWith } from "./server/node";
 import { createSyncStub } from "./server/sync-stub";
 import { ConfigSchema, startsWith } from "./scripts/app-config";
+import { screenshots } from "./scripts/manifest";
 import { setup } from "./scripts/setup";
 import { APP } from "./src/app";
 
 /** The choices made on the start page. Stops here if app.config.json has a mistake. */
 const { window, updates } = ConfigSchema.parse(appConfig);
+
+const pictures = screenshots("public");
 
 /** Package version plus the commit, so a bug report names one exact build. */
 function appVersion(): string {
@@ -98,6 +101,29 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(appVersion()),
     __AUTO_UPDATE__: JSON.stringify(updates.registerType === "autoUpdate"),
   },
+  build: {
+    // The libraries are above the default limit of 500 kB.
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      // Two files of ui-sdk import each other, which only skips an optional optimization.
+      checks: { ineffectiveChunkOptimization: false },
+      output: {
+        // Whatever the files, src/lib/zod-csp.ts must run before the first schema.
+        strictExecutionOrder: true,
+        // The libraries of the first page apart: an update only downloads them again
+        // when it uses something new from one.
+        codeSplitting: {
+          groups: [
+            {
+              name: "libraries",
+              test: /node_modules/,
+              tags: ["$initial"],
+            },
+          ],
+        },
+      },
+    },
+  },
   // `vp check` also checks the types.
   lint: { options: { typeAware: true, typeCheck: true } },
   test: {
@@ -126,9 +152,10 @@ export default defineConfig({
         display: window.display,
         // Left out for "any", which would turn the app even when the device's rotation is locked.
         ...(window.orientation !== "any" && { orientation: window.orientation }),
-        categories: window.categories,
+        ...(window.categories.length > 0 && { categories: window.categories }),
         theme_color: APP.accent,
         background_color: APP.colors.light,
+        ...(pictures.length > 0 && { screenshots: pictures }),
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
@@ -143,6 +170,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: [`**/*.{${["js", "css", "html", "svg", ...updates.files].join()}}`],
+        // Only the install dialog shows them, online.
+        globIgnores: ["screenshots/**"],
         // Control the page from the first visit, so it works offline without a reload.
         clientsClaim: true,
         // Opening a server address, such as a sign-in callback, must reach the server.
