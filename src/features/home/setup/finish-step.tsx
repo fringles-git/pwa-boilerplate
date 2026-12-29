@@ -59,7 +59,7 @@ export function FinishStep({ back, steps, onDone }: FinishStepProps) {
       </Disclosure>
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
         <ButtonLink {...stepLink(back)}>Back</ButtonLink>
-        <Button data-variant="solid" className="ml-auto" onClick={onDone}>
+        <Button data-variant="solid" className="ms-auto" onClick={onDone}>
           Finish and open the app
         </Button>
       </div>

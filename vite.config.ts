@@ -14,6 +14,7 @@ import { ConfigSchema, startsWith } from "./scripts/app-config";
 import { hostFiles } from "./scripts/hosts";
 import { screenshots } from "./scripts/manifest";
 import { setup } from "./scripts/setup";
+import { EXTENSION, remoteCaches, workerExtension } from "./scripts/worker";
 import { APP } from "./src/app";
 
 /** The choices made on the start page. Stops here if app.config.json has a mistake. */
@@ -22,6 +23,9 @@ const { window, updates, site, manifest: extraFields } = ConfigSchema.parse(appC
 const base = process.env.APP_BASE ?? site.base;
 /** Address on the domain of a page of the app. */
 const at = (path: string) => base + path.slice(1);
+
+const { direction } = new Intl.Locale(APP.lang).getTextInfo();
+const remoteSites = [...new Set(updates.remote.map(({ url }) => new URL(url).origin))];
 
 const pictures = screenshots("public");
 
@@ -51,28 +55,41 @@ const themeScript = `try {
 
 const headTags: Plugin = {
   name: "head-tags",
-  transformIndexHtml: () => [
-    // For search engines and link previews that run no script.
-    { tag: "meta", attrs: { name: "description", content: APP.description }, injectTo: "head" },
-    { tag: "meta", attrs: { property: "og:title", content: APP.name }, injectTo: "head" },
-    {
-      tag: "meta",
-      attrs: { property: "og:description", content: APP.description },
-      injectTo: "head",
-    },
-    ...(["light", "dark"] as const).map((scheme) => ({
-      tag: "meta",
-      attrs: {
-        name: "theme-color",
-        content: APP.colors[scheme],
-        media: `(prefers-color-scheme: ${scheme})`,
-        "data-scheme": scheme,
+  transformIndexHtml: (html) => ({
+    html: html.replace('lang="en"', `lang="${APP.lang}" dir="${direction}"`),
+    tags: [
+      // For search engines and link previews that run no script.
+      { tag: "meta", attrs: { name: "description", content: APP.description }, injectTo: "head" },
+      { tag: "meta", attrs: { property: "og:title", content: APP.name }, injectTo: "head" },
+      {
+        tag: "meta",
+        attrs: { property: "og:description", content: APP.description },
+        injectTo: "head",
       },
-      injectTo: "head" as const,
-    })),
-    { tag: "style", children: `:root{--hue:${APP.hue}}`, injectTo: "head" },
-    { tag: "script", children: themeScript, injectTo: "head" },
-  ],
+      ...(["light", "dark"] as const).map((scheme) => ({
+        tag: "meta",
+        attrs: {
+          name: "theme-color",
+          content: APP.colors[scheme],
+          media: `(prefers-color-scheme: ${scheme})`,
+          "data-scheme": scheme,
+        },
+        injectTo: "head" as const,
+      })),
+      { tag: "style", children: `:root{--hue:${APP.hue}}`, injectTo: "head" },
+      { tag: "script", children: themeScript, injectTo: "head" },
+      ...(remoteSites.length > 0
+        ? [
+            {
+              tag: "meta",
+              // Read by server/csp.ts.
+              attrs: { name: "remote-sites", content: remoteSites.join(" ") },
+              injectTo: "head" as const,
+            },
+          ]
+        : []),
+    ],
+  }),
 };
 
 /** Adds the settings of the host, and prints the policy for one that has no preset. */
@@ -125,7 +142,8 @@ const manifest: Partial<ManifestOptions> = {
   description: APP.description,
   // How browsers recognize the app once installed. Apart from the start page, which may change.
   id: `/${APP.id}`,
-  dir: "ltr",
+  lang: APP.lang,
+  dir: direction,
   start_url: at(window.startUrl),
   scope: at(window.scope),
   display: window.display,
@@ -237,7 +255,9 @@ export default defineConfig({
       workbox: {
         globPatterns: [`**/*.{${["js", "css", "html", "svg", ...updates.files].join()}}`],
         // Only the install dialog shows them, online.
-        globIgnores: ["screenshots/**"],
+        globIgnores: ["screenshots/**", EXTENSION],
+        importScripts: workerExtension("public"),
+        runtimeCaching: remoteCaches(updates.remote),
         // Control the page from the first visit, so it works offline without a reload.
         clientsClaim: true,
         // Opening a server address, such as a sign-in callback, must reach the server.

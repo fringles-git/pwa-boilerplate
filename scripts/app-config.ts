@@ -21,6 +21,17 @@ export const NameSchema = z.object({
     .max(100, "Use 100 characters at most.")
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase letters, digits and single hyphens."),
   description: z.string().trim(),
+  /** Language of the app's text, as in `fr` or `pt-BR`. Its direction follows. */
+  lang: z
+    .string()
+    .trim()
+    .refine((value) => {
+      try {
+        return Intl.getCanonicalLocales(value).length === 1;
+      } catch {
+        return false;
+      }
+    }, "Enter a language code, such as en or pt-BR."),
   /** From 0 to 359 around the color wheel. Every color of the app comes from it. */
   hue: z.number().int().min(0).max(359),
 });
@@ -68,6 +79,17 @@ export const UpdatesSchema = z.object({
   /** Addresses starting like this go to the server instead of opening the app. */
   serverPaths: z.array(
     path.refine((value) => value !== "/", "/ is the whole app, which would not open offline."),
+  ),
+  /** Files of other sites that the app may show, by how their address starts, kept for offline. */
+  remote: z.array(
+    z.object({
+      url: z
+        .url({ protocol: /^https?$/ })
+        // Without it, https://site.example would also match https://site.example.evil.test.
+        .refine((url) => url.split("/").length > 3, "Add / after the site."),
+      /** `refresh`: shows the kept one at once, then updates it. `network`: only when offline. */
+      strategy: z.enum(["refresh", "network"]),
+    }),
   ),
 });
 

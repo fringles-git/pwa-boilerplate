@@ -3,6 +3,7 @@
   "shortName": "Boilerplate",
   "id": "pwa-boilerplate",
   "description": "Installable, offline-first React app.",
+  "lang": "en",
   "hue": 164,
   "icon": { "padding": 0, "background": null },
   "window": {
@@ -18,7 +19,8 @@
   "updates": {
     "registerType": "prompt",
     "files": ["png", "jpg", "webp", "avif", "woff2"],
-    "serverPaths": ["/api/"]
+    "serverPaths": ["/api/"],
+    "remote": []
   },
   "site": { "base": "/", "host": "node" },
   "manifest": {}

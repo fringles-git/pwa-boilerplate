@@ -35,6 +35,7 @@ export function NameStep({ onSaved, ...step }: StepProps) {
     shortName: saved.shortName,
     id: saved.id,
     description: saved.description,
+    lang: saved.lang,
     hue: saved.hue,
   });
   const svg = useSavedIcon();
@@ -123,6 +124,18 @@ export function NameStep({ onSaved, ...step }: StepProps) {
               <Input
                 value={draft.description}
                 onChange={(event) => change({ description: event.target.value })}
+              />
+            </StepField>
+            <StepField
+              label="Language"
+              hint="Of the text you write, such as fr or pt-BR. The starter's own is in English."
+              error={errors.lang}
+            >
+              <Input
+                value={draft.lang}
+                spellCheck={false}
+                autoCapitalize="none"
+                onChange={(event) => change({ lang: event.target.value })}
               />
             </StepField>
           </Advanced>

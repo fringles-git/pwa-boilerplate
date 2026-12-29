@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `lang`, in `app.config.json` and in the setup: the language of the page and the manifest, with its direction.
+- `updates.remote`: files of other sites, allowed by the Content-Security-Policy and kept for offline.
+- `public/worker-extension.js` adds your own events to the service worker, such as push notifications.
 - "Share the app" in the settings, and `manifest` in `app.config.json` for any other field: `share_target`, `file_handlers`, `protocol_handlers`.
 - The e2e tests check every page and setup screen with axe.
 - `site`, in `app.config.json`: settings for Netlify, Cloudflare Pages, Azure Static Web Apps and GitHub Pages, and an app in a folder of its domain.

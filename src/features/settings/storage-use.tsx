@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { APP } from "../../app";
 
-const megabytes = new Intl.NumberFormat("en", {
+const megabytes = new Intl.NumberFormat(APP.lang, {
   style: "unit",
   unit: "megabyte",
   maximumFractionDigits: 1,

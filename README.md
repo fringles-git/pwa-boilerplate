@@ -197,6 +197,8 @@ The version in the settings is the one in `package.json`, plus the commit it was
 
 ### Manifest
 
+`lang`, in `app.config.json`, is the language of the text you write, such as `fr`. A language read from right to left also turns the page around. The starter's own text stays in English until you translate it.
+
 `window`, in `app.config.json`. The names, the description and the colors of the manifest come from the same file.
 
 | Field         | Default      | Change it when                                                                                   |
@@ -251,4 +253,21 @@ They land in `public/screenshots/`, wide for computers and narrow for phones. Th
 - **`files`**: the images and fonts available offline, by extension, besides the scripts, styles, pages and SVG that always are. Everything listed downloads on the first visit, so leave out large files.
 - **`serverPaths`**: addresses starting like this always go to the server instead of opening the app. `/api/` already does. Add any other, such as a sign-in callback.
 
+- **`remote`**: files of other sites, such as avatars, that the app may show. They stay available offline once they have been shown. `"refresh"` shows the kept one at once and updates it, `"network"` only uses it offline:
+
+  ```json
+  "remote": [{ "url": "https://images.example.com/avatars/", "strategy": "refresh" }]
+  ```
+
+  The Content-Security-Policy then allows that site for images, fonts, media and requests, and no other. Do not list an API that answers differently to each user: the next one on the device could see the answers. Records belong in [Data](#data), which is offline already.
+
 An app left open looks for a new version every hour.
+
+The service worker is generated, so there is none to maintain. For events of your own, such as push notifications, create `public/worker-extension.js`. It is a plain script that the build adds to the service worker:
+
+```js
+self.addEventListener("push", (event) => {
+  const { title, body } = event.data.json();
+  event.waitUntil(self.registration.showNotification(title, { body, icon: "icon-192.png" }));
+});
+```
