@@ -8,6 +8,7 @@ import { followUserSwitch } from "./lib/account";
 import { watchForUpdates } from "./lib/app-update";
 import { focusHeading } from "./lib/focus";
 import { watchForInstall } from "./lib/install";
+import { followLaunches } from "./lib/launch";
 import { ErrorPage, NotFoundPage } from "./shell/status-pages";
 import { applyTheme, followThemeChange, useUiStore } from "./store/ui";
 import "./styles.css";
@@ -17,6 +18,7 @@ const router = createRouter({
   defaultErrorComponent: ErrorPage,
   defaultNotFoundComponent: NotFoundPage,
   scrollRestoration: true,
+  defaultViewTransition: true,
 });
 
 declare module "@tanstack/react-router" {
@@ -37,6 +39,7 @@ followThemeChange();
 followUserSwitch();
 sync?.start();
 watchForInstall();
+followLaunches((path) => router.history.push(path));
 void watchForUpdates();
 
 const rootElement = document.getElementById("root");

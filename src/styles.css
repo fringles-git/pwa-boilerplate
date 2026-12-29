@@ -42,6 +42,10 @@
   --ui-radius: var(--radius-control);
   --ui-font-size: 0.9375rem;
   --ui-font-sans: var(--font-sans);
+  /* Height of buttons and fields. */
+  --control-size: 2.5rem;
+  /* What the window's own buttons take at the top, when the app draws the rest. */
+  --title-bar: env(titlebar-area-height, 0px);
   /* Height of the navigation bar at the bottom of small screens. */
   --bottom-bar: calc(4rem + env(safe-area-inset-bottom));
 }
@@ -60,15 +64,23 @@
   }
 }
 
+/* Easier to touch. */
+@media (pointer: coarse) {
+  :root {
+    --control-size: 2.75rem;
+  }
+}
+
 @layer base {
   html {
     accent-color: var(--color-accent);
     /* Keeps what gets the focus clear of the bars. */
-    scroll-padding-block: 5rem calc(var(--bottom-bar) + 1rem);
+    scroll-padding-block: calc(var(--title-bar) + 5rem) calc(var(--bottom-bar) + 1rem);
   }
 
   body {
     min-height: 100dvh;
+    padding-top: var(--title-bar);
     background-color: var(--color-canvas);
     color: var(--color-ink);
     -webkit-tap-highlight-color: transparent;
@@ -104,7 +116,7 @@
   [data-slot="menu-trigger"],
   [data-slot="alert-dialog-close"],
   [data-slot="file-input-trigger"] {
-    height: 2.5rem;
+    height: var(--control-size);
     padding-inline: 1rem;
     text-decoration: none;
     transition:
@@ -120,13 +132,13 @@
 
   [data-slot="menu-trigger"][aria-label]:has(> svg:only-child),
   [data-slot="button"][aria-label]:has(> svg:only-child) {
-    width: 2.5rem;
+    width: var(--control-size);
     padding: 0;
   }
 
   [data-slot="input"],
   [data-slot="segmented-control-item"] {
-    height: 2.5rem;
+    height: var(--control-size);
   }
 
   [data-slot="toast-region"][data-side="bottom"] {
@@ -170,6 +182,30 @@
   }
 }
 
+/* The top of the window, which moves it, except where its own buttons are. */
+@utility title-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--title-bar);
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: env(titlebar-area-x, 0px);
+    width: env(titlebar-area-width, 100%);
+    height: 100%;
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+}
+
+/* Between pages. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 120ms;
+}
+
 /* Page gutter that also clears the notch in landscape (needs viewport-fit=cover). */
 @utility px-safe {
   padding-left: max(1rem, env(safe-area-inset-left));
@@ -186,5 +222,12 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  /* The selectors above do not reach these. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

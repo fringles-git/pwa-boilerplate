@@ -1,4 +1,5 @@
-import { expect, test } from "./test";
+import { APP } from "../src/app";
+import { expect, heading, test } from "./test";
 
 test("the manifest has what stores ask of every app", async ({ request }) => {
   // What pwabuilder.com requires or recommends, but screenshots, which need a finished app, and the
@@ -7,6 +8,19 @@ test("the manifest has what stores ask of every app", async ({ request }) => {
   const fields = ["id", "name", "short_name", "description", "lang", "start_url", "scope"];
   for (const field of [...fields, "display", "theme_color", "background_color"]) {
     expect(manifest[field], field).toEqual(expect.stringMatching(/./));
+  }
+});
+
+test("the description is there for readers that run no script", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain(`<meta name="description" content="${APP.description}"`);
+});
+
+test("shortcuts open pages of the app", async ({ page }) => {
+  const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+  for (const { url } of manifest.shortcuts ?? []) {
+    await page.goto(url);
+    await expect(heading(page)).not.toHaveText("Page not found");
   }
 });
 

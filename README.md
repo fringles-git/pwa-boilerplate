@@ -194,15 +194,20 @@ The version in the settings is the one in `package.json`, plus the commit it was
 
 `window`, in `app.config.json`. The names, the description and the colors of the manifest come from the same file.
 
-| Field         | Default      | Change it when                                                                      |
-| ------------- | ------------ | ----------------------------------------------------------------------------------- |
-| `display`     | `standalone` | `minimal-ui` adds back and reload buttons, `fullscreen` suits games.                |
-| `orientation` | `any`        | The app only works in `portrait` or `landscape`. iOS ignores it.                    |
-| `startUrl`    | `/`          | The installed app should open on another page.                                      |
-| `scope`       | `/`          | The app does not own the whole domain. Pages outside it open with browser controls. |
-| `categories`  | `[]`         | You publish to a store, for example `["productivity"]`.                             |
+| Field         | Default      | Change it when                                                                                   |
+| ------------- | ------------ | ------------------------------------------------------------------------------------------------ |
+| `display`     | `standalone` | `minimal-ui` adds back and reload buttons, `fullscreen` suits games.                             |
+| `orientation` | `any`        | The app only works in `portrait` or `landscape`. iOS ignores it.                                 |
+| `startUrl`    | `/`          | The installed app should open on another page.                                                   |
+| `scope`       | `/`          | The app does not own the whole domain. Pages outside it open with browser controls.              |
+| `categories`  | `[]`         | You publish to a store, for example `["productivity"]`.                                          |
+| `reuseWindow` | `true`       | Each link to the installed app should open a window of its own.                                  |
+| `ownTitleBar` | `false`      | On computers, the app should use the space of the title bar. Needs `standalone` or `minimal-ui`. |
+| `shortcuts`   | Settings     | Other pages should be in the menu of the app's icon: `{ "name": "New note", "url": "/new" }`.    |
 
-The manifest's own `id` is set in `vite.config.ts`. Leave it alone once the app is live: it is how browsers recognize an installed app, even if its start page changes.
+The manifest's `id` comes from the app's `id`. Leave it alone once the app is live: it is how browsers recognize an installed app, even if its start page changes.
+
+With `reuseWindow`, `src/lib/launch.ts` opens the linked page in the window that is already there, without a reload. The app's icon only brings that window back. With `ownTitleBar`, the user turns it on from the window's title bar, and `--title-bar`, in `src/styles.css`, is the height it takes. Only Chromium browsers have either.
 
 Android crops `icon-maskable-512.png` to its own shape. In Chrome's DevTools, Application > Manifest > "Show only the minimum safe area for maskable icons" shows whether the drawing fits.
 

@@ -1,9 +1,16 @@
-import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import { FieldDescription, FieldLegend, FieldSet } from "@ui-sdk/react/field";
 import { Textarea } from "@ui-sdk/react/textarea";
-import { Check } from "lucide-react";
 import { UpdatesSchema, type Config } from "../../../../scripts/app-config";
-import { Advanced, Choices, saved, StepField, StepForm, useDraft, type StepProps } from "./form";
+import {
+  Advanced,
+  Choices,
+  Option,
+  saved,
+  StepField,
+  StepForm,
+  useDraft,
+  type StepProps,
+} from "./form";
 
 type RegisterType = Config["updates"]["registerType"];
 
@@ -61,23 +68,19 @@ export function UpdatesStep({ onSaved, ...step }: StepProps) {
               <FieldDescription>Scripts, styles, pages and SVG always are.</FieldDescription>
               <div className="flex flex-wrap gap-x-5">
                 {FILES.map((file) => (
-                  <label key={file} className="flex min-h-11 cursor-pointer items-center gap-2">
-                    <Checkbox
-                      checked={draft.files.includes(file)}
-                      onCheckedChange={(checked) =>
-                        change({
-                          files: FILES.filter((other) =>
-                            other === file ? checked : draft.files.includes(other),
-                          ),
-                        })
-                      }
-                    >
-                      <CheckboxIndicator>
-                        <Check aria-hidden="true" />
-                      </CheckboxIndicator>
-                    </Checkbox>
+                  <Option
+                    key={file}
+                    checked={draft.files.includes(file)}
+                    onChange={(checked) =>
+                      change({
+                        files: FILES.filter((other) =>
+                          other === file ? checked : draft.files.includes(other),
+                        ),
+                      })
+                    }
+                  >
                     {file}
-                  </label>
+                  </Option>
                 ))}
               </div>
             </FieldSet>

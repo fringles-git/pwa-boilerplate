@@ -44,9 +44,17 @@ const themeScript = `try {
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
 } catch {}`;
 
-const themeBeforePaint: Plugin = {
-  name: "theme-before-paint",
+const headTags: Plugin = {
+  name: "head-tags",
   transformIndexHtml: () => [
+    // For search engines and link previews that run no script.
+    { tag: "meta", attrs: { name: "description", content: APP.description }, injectTo: "head" },
+    { tag: "meta", attrs: { property: "og:title", content: APP.name }, injectTo: "head" },
+    {
+      tag: "meta",
+      attrs: { property: "og:description", content: APP.description },
+      injectTo: "head",
+    },
     ...(["light", "dark"] as const).map((scheme) => ({
       tag: "meta",
       attrs: {
@@ -104,13 +112,28 @@ const manifest: Partial<ManifestOptions> = {
   name: APP.name,
   short_name: APP.shortName,
   description: APP.description,
-  id: "/",
+  // How browsers recognize the app once installed. Apart from the start page, which may change.
+  id: `/${APP.id}`,
+  dir: "ltr",
   start_url: window.startUrl,
   scope: window.scope,
   display: window.display,
   // Left out for "any", which would turn the app even when the device's rotation is locked.
   ...(window.orientation !== "any" && { orientation: window.orientation }),
   ...(window.categories.length > 0 && { categories: window.categories }),
+  ...(window.reuseWindow && { launch_handler: { client_mode: "focus-existing" } }),
+  ...(window.ownTitleBar &&
+    ["standalone", "minimal-ui"].includes(window.display) && {
+      display_override: ["window-controls-overlay"],
+    }),
+  ...(window.shortcuts.length > 0 && {
+    shortcuts: window.shortcuts.map((shortcut) => ({
+      ...shortcut,
+      icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+    })),
+  }),
+  // Never point to a store's app instead.
+  prefer_related_applications: false,
   theme_color: APP.accent,
   background_color: APP.colors.light,
   ...(pictures.length > 0 && { screenshots: pictures }),
@@ -182,7 +205,7 @@ export default defineConfig({
     // Must come before the React plugin so routes are generated first.
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
-    themeBeforePaint,
+    headTags,
     printPolicy(),
     syncStub,
     manifestInDev,

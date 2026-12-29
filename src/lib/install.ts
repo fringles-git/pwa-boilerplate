@@ -22,6 +22,7 @@ let promptEvent: BeforeInstallPromptEvent | undefined;
 const APP_WINDOWS = [
   "standalone",
   "minimal-ui",
+  "window-controls-overlay",
   ...(APP.display === "fullscreen" ? ["fullscreen"] : []),
 ];
 
