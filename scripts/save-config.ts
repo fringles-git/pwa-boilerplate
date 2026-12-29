@@ -25,13 +25,16 @@ const TOOLS: Tools = {
     ]),
 };
 
-/** Saves settings, with another drawing for the icon if there is one. All of it, or nothing. */
+/**
+ * Saves settings, with another drawing for the icon if there is one. All of it, or nothing.
+ * Returns whether that restarts the development server.
+ */
 export async function saveConfig(
   changes: Partial<Config>,
   root: string,
   newIcon?: string,
   { format, render }: Tools = TOOLS,
-): Promise<void> {
+): Promise<boolean> {
   const read = (file: string) => readFileSync(join(root, file), "utf8");
   const current = ConfigSchema.parse(JSON.parse(read("app.config.json")));
   const next = ConfigSchema.parse({ ...current, ...changes });
@@ -67,7 +70,7 @@ export async function saveConfig(
   }
 
   // Together and last, since the development server restarts when these files change.
-  for (const [file, code] of Object.entries(files)) {
-    if (read(file) !== code) writeFileSync(join(root, file), code);
-  }
+  const changed = Object.entries(files).filter(([file, code]) => read(file) !== code);
+  for (const [file, code] of changed) writeFileSync(join(root, file), code);
+  return changed.length > 0;
 }

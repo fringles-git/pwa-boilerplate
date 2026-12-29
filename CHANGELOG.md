@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The setup has an end: its last screen installs the app, downloads it built as a .zip, and opens it.
+- Fixed: the app could not be installed from `pnpm dev`.
+- Fixed: a click right after saving a screen was lost while the development server restarted.
+- The home page is the start of an app, no longer a list of tasks for its developer.
 - `pnpm screenshots` takes the pictures of the app that browsers show when installing. They stay out of the offline files.
 - An update downloads the libraries again only when it uses something new from one.
 - Fixed: an app installed with `minimal-ui` or `fullscreen` still offered to install itself.

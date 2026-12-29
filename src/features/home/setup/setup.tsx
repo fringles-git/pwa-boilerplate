@@ -1,11 +1,10 @@
 // One screen per step, at /?step=name and so on. In development only.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { focusHeading } from "../../../lib/focus";
-import { ButtonLink } from "../../../ui/button-link";
-import { Checklist } from "../checklist";
 import type { Steps } from "../steps";
+import { FinishStep } from "./finish-step";
 import { stepLink } from "./form";
 import { IconStep } from "./icon-step";
 import { NameStep } from "./name-step";
@@ -17,7 +16,7 @@ const SCREENS = [
   { id: "icon", label: "Icon", title: "Icon", form: IconStep },
   { id: "window", label: "Window", title: "How should it open?", form: WindowStep },
   { id: "updates", label: "Updates", title: "When should it update?", form: UpdatesStep },
-  { id: "finish", label: "Finish", title: "The rest is code", form: null },
+  { id: "finish", label: "Finish", title: "Your app is ready", form: null },
 ] as const;
 
 export default function Setup({ steps }: { steps: Steps }) {
@@ -43,13 +42,16 @@ export default function Setup({ steps }: { steps: Steps }) {
     window.scrollTo(0, 0);
   }, [id]);
 
+  // Until the page reloads by itself, a click would be lost.
+  const [restarting, setRestarting] = useState(false);
+
   const back = SCREENS[index - 1]?.id;
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 inert:opacity-60" inert={restarting}>
       <nav aria-label="Steps">
         <ol className="flex gap-1 sm:gap-2">
           {SCREENS.map((screen, position) => {
-            const done = screen.id !== "finish" && steps.isDone(screen.id);
+            const done = steps.isDone(screen.id);
             return (
               <li key={screen.id} className="flex-1">
                 <Link
@@ -87,19 +89,21 @@ export default function Setup({ steps }: { steps: Steps }) {
           key={id}
           back={back}
           next={SCREENS[index + 1]!.id}
+          onRestart={() => setRestarting(true)}
           onSaved={(appId) => {
             steps.tick(id, true, appId);
             void navigate(stepLink(SCREENS[index + 1]!.id));
           }}
         />
       ) : (
-        <>
-          <p className="text-muted">
-            Your choices are in <code>app.config.json</code>. Come back here to change them.
-          </p>
-          <Checklist steps={steps} />
-          <ButtonLink {...stepLink(back!)}>Back</ButtonLink>
-        </>
+        <FinishStep
+          back={back!}
+          steps={steps}
+          onDone={() => {
+            steps.tick(id, true);
+            void navigate({ to: "/", search: {} });
+          }}
+        />
       )}
     </div>
   );

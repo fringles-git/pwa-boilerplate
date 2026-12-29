@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import { VitePWA } from "vite-plugin-pwa";
+import { VitePWA, type ManifestOptions } from "vite-plugin-pwa";
 import appConfig from "./app.config.json" with { type: "json" };
 import pkg from "./package.json" with { type: "json" };
 import { contentSecurityPolicy } from "./server/csp";
@@ -96,6 +96,51 @@ const syncStub: Plugin = {
   },
 };
 
+const manifest: Partial<ManifestOptions> = {
+  name: APP.name,
+  short_name: APP.shortName,
+  description: APP.description,
+  id: "/",
+  start_url: window.startUrl,
+  scope: window.scope,
+  display: window.display,
+  // Left out for "any", which would turn the app even when the device's rotation is locked.
+  ...(window.orientation !== "any" && { orientation: window.orientation }),
+  ...(window.categories.length > 0 && { categories: window.categories }),
+  theme_color: APP.accent,
+  background_color: APP.colors.light,
+  ...(pictures.length > 0 && { screenshots: pictures }),
+  icons: [
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    {
+      src: "/icon-maskable-512.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "maskable",
+    },
+    { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+  ],
+};
+
+/**
+ * The plugin only adds the manifest to the build. With it in development, the app installs from
+ * there too. The service worker stays out: it would answer with files from before your last edit.
+ */
+const manifestInDev: Plugin = {
+  name: "manifest-in-dev",
+  apply: "serve",
+  configureServer({ middlewares }) {
+    middlewares.use("/manifest.webmanifest", (_request, response) => {
+      response.setHeader("content-type", "application/manifest+json");
+      response.end(JSON.stringify(manifest));
+    });
+  },
+  transformIndexHtml: () => [
+    { tag: "link", attrs: { rel: "manifest", href: "/manifest.webmanifest" }, injectTo: "head" },
+  ],
+};
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
@@ -136,38 +181,14 @@ export default defineConfig({
     themeBeforePaint,
     printPolicy(),
     syncStub,
+    manifestInDev,
     setup,
     tailwindcss(),
     VitePWA({
       registerType: updates.registerType,
       // Everything is in `globPatterns` already.
       includeManifestIcons: false,
-      manifest: {
-        name: APP.name,
-        short_name: APP.shortName,
-        description: APP.description,
-        id: "/",
-        start_url: window.startUrl,
-        scope: window.scope,
-        display: window.display,
-        // Left out for "any", which would turn the app even when the device's rotation is locked.
-        ...(window.orientation !== "any" && { orientation: window.orientation }),
-        ...(window.categories.length > 0 && { categories: window.categories }),
-        theme_color: APP.accent,
-        background_color: APP.colors.light,
-        ...(pictures.length > 0 && { screenshots: pictures }),
-        icons: [
-          { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          {
-            src: "/icon-maskable-512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable",
-          },
-          { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-        ],
-      },
+      manifest,
       workbox: {
         globPatterns: [`**/*.{${["js", "css", "html", "svg", ...updates.files].join()}}`],
         // Only the install dialog shows them, online.

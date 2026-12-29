@@ -26,22 +26,21 @@ const TASKS: { id: string; title: string; description: ReactNode }[] = [
   },
   {
     id: "check",
-    title: "Check that it installs",
+    title: "Try it offline",
     description: (
       <>
-        Run <code>pnpm verify</code>, then <code>pnpm start</code>, and look for warnings in
-        DevTools, under Application &gt; Manifest.
+        Run <code>pnpm build</code>, then <code>pnpm start</code>, and open{" "}
+        <code>http://localhost:3000</code>. Working offline and updating need the build.
       </>
     ),
   },
   {
     id: "deploy",
-    title: "Replace this page and deploy",
+    title: "Put it online",
     description: (
       <>
-        Replace <code>src/features/home/home-page.tsx</code>, take pictures for the install dialog
-        with <code>pnpm screenshots</code>, then run <code>pnpm build</code> and{" "}
-        <code>pnpm start</code> on a host with HTTPS, which installing needs.
+        Take pictures for the install dialog with <code>pnpm screenshots</code>, then download the
+        app again and upload it to a host with HTTPS.
       </>
     ),
   },
