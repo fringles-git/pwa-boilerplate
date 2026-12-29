@@ -5,7 +5,7 @@
 `site`, in `app.config.json`, says where the app goes:
 
 - **`host`**: `"netlify"`, `"cloudflare"` (Pages) or `"azure"` (Static Web Apps) add the host's own settings to the build, with everything listed below. `"github"` (Pages) adds the page for unknown addresses, but that host sends no headers, so the app has no Content-Security-Policy there. `"node"`, the default, is this server.
-- **`base`**: `"/"`, or the folder of the domain, such as `"/my-app/"` on GitHub Pages. The other addresses in `app.config.json` start from it. `APP_BASE`, when set, replaces it for one build.
+- **`base`**: `"/"`, or the folder of the domain, such as `"/my-app/"` on GitHub Pages. Netlify, Cloudflare and Azure only take `"/"`. The other addresses in `app.config.json` start from it. `APP_BASE`, when set, replaces it for one build.
 
 Installing needs HTTPS, everywhere but on `localhost`. On any other host, also send:
 
