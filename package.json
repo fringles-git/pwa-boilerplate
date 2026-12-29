@@ -15,6 +15,7 @@
     "check": "vp check",
     "verify": "vp build && vp check && vp test",
     "icons": "node scripts/icons.ts",
+    "screenshots": "node scripts/screenshots.ts",
     "theme": "node scripts/theme.ts"
   },
   "dependencies": {

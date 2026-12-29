@@ -39,8 +39,9 @@ const TASKS: { id: string; title: string; description: ReactNode }[] = [
     title: "Replace this page and deploy",
     description: (
       <>
-        Replace <code>src/features/home/home-page.tsx</code>, then run <code>pnpm start</code> on a
-        host with HTTPS, which installing needs.
+        Replace <code>src/features/home/home-page.tsx</code>, take pictures for the install dialog
+        with <code>pnpm screenshots</code>, then run <code>pnpm start</code> on a host with HTTPS,
+        which installing needs.
       </>
     ),
   },

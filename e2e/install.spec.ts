@@ -50,3 +50,16 @@ test.describe("on an iPhone", () => {
     await expect(page.getByRole("button", { name: "Install app" })).toBeHidden();
   });
 });
+
+for (const mode of ["standalone", "minimal-ui"]) {
+  test(`knows it is installed in a ${mode} window`, async ({ page }) => {
+    // Chromium cannot emulate the display mode.
+    await page.addInitScript((mode) => {
+      const matchMedia = window.matchMedia.bind(window);
+      window.matchMedia = (query) =>
+        matchMedia(query === `(display-mode: ${mode})` ? "all" : query);
+    }, mode);
+    await page.goto("/settings");
+    await expect(page.getByText("The app is installed.")).toBeVisible();
+  });
+}

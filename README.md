@@ -17,7 +17,7 @@ Run `pnpm dev` and follow the start page. Its first four screens save your choic
 1. Describe your data in `src/entities.ts`. See [Data](#data).
 2. Add your pages in `src/routes/`, and the main ones to `src/shell/navigation.tsx`.
 3. Run `pnpm verify`, then [preview the build](#preview-the-build). In Chrome's DevTools, Application > Manifest lists what prevents installing.
-4. Replace `src/features/home/home-page.tsx`, and [deploy](#deploy). Then delete the other files of `src/features/home/`, and `scripts/setup.ts` with its import and its line in the `plugins` of `vite.config.ts`. They only run in development, so nothing of them is in a build.
+4. Replace `src/features/home/home-page.tsx`, [take screenshots](#screenshots), and [deploy](#deploy). Then delete the other files of `src/features/home/`, and `scripts/setup.ts` with its import and its line in the `plugins` of `vite.config.ts`. They only run in development, so nothing of them is in a build.
 
 Without the browser:
 
@@ -29,16 +29,17 @@ The tests of saving, import, export and sync bring their own entity and page, in
 
 ## Scripts
 
-| Script     | Purpose                                                          |
-| ---------- | ---------------------------------------------------------------- |
-| `dev`      | Development server, with the forms of the start page             |
-| `build`    | Production build, in `dist/`                                     |
-| `start`    | Serves `dist/` as in production, on port 3000. Run `build` first |
-| `verify`   | Build, format, lint, types and unit tests, to run before pushing |
-| `test`     | Unit tests                                                       |
-| `test:e2e` | Playwright tests, against the production build and server        |
-| `icons`    | Renders the PNG icons from `public/icon.svg`                     |
-| `theme`    | Changes the color of the app, its manifest and its icons         |
+| Script        | Purpose                                                          |
+| ------------- | ---------------------------------------------------------------- |
+| `dev`         | Development server, with the forms of the start page             |
+| `build`       | Production build, in `dist/`                                     |
+| `start`       | Serves `dist/` as in production, on port 3000. Run `build` first |
+| `verify`      | Build, format, lint, types and unit tests, to run before pushing |
+| `test`        | Unit tests                                                       |
+| `test:e2e`    | Playwright tests, against the production build and server        |
+| `icons`       | Renders the PNG icons from `public/icon.svg`                     |
+| `screenshots` | Pictures of the app for the install dialog. Run `build` first    |
+| `theme`       | Changes the color of the app, its manifest and its icons         |
 
 ### Preview the build
 
@@ -168,6 +169,14 @@ Installing needs HTTPS, everywhere but on `localhost`. On a host other than this
 
 The Content-Security-Policy refuses every script that is not the app's. The one inline script, which applies the theme before the first paint, is allowed by a hash that the server computes from the build: there is nothing to update by hand. On another host, send the policy that `pnpm build` prints. It keeps `'unsafe-inline'` for styles, since ui-sdk adds `<style>` elements. If the app calls another origin, list it in `CSP_CONNECT_SRC`.
 
+### Stores
+
+An installable site needs no store. To be in one too, enter the address of the deployed app at [pwabuilder.com](https://www.pwabuilder.com/): it checks the app, then makes the packages for Google Play, the Microsoft Store and, as an experiment, the App Store.
+
+For Google Play, save the `assetlinks.json` it gives you in `public/.well-known/`, or the app opens with an address bar. `server/index.ts` serves it as it is.
+
+It will suggest more fields for the manifest. Add shortcuts, a share target or file handlers in `vite.config.ts` once a page of your app answers them.
+
 ## PWA
 
 The home page invites to install the app where the browser allows it, until it is dismissed. The settings keep the offer. Safari on iOS has no install dialog, so the app explains the Share menu.
@@ -189,6 +198,18 @@ The version in the settings is the one in `package.json`, plus the commit it was
 The manifest's own `id` is set in `vite.config.ts`. Leave it alone once the app is live: it is how browsers recognize an installed app, even if its start page changes.
 
 Android crops `icon-maskable-512.png` to its own shape. In Chrome's DevTools, Application > Manifest > "Show only the minimum safe area for maskable icons" shows whether the drawing fits.
+
+### Screenshots
+
+Chrome and Edge show them in the install dialog, and stores ask for them. Once your app has its own pages:
+
+```sh
+pnpm build
+pnpm screenshots settings   # the home page, plus the pages you name
+pnpm build                  # adds them to the manifest
+```
+
+They land in `public/screenshots/`, wide for computers and narrow for phones. The app opens empty in them, so replace them with your own pictures if that sells it short: any PNG in that folder is used. Keep one shape for all the wide ones, and one for all the narrow ones. They are never downloaded for offline use.
 
 ### Offline and updates
 
