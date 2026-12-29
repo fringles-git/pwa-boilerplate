@@ -6,7 +6,7 @@
   "hue": 164,
   "icon": { "padding": 0, "background": null },
   "window": {
-    "display": "standalone",
+    "display": "fullscreen",
     "orientation": "any",
     "startUrl": "/",
     "scope": "/",
