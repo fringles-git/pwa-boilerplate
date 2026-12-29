@@ -13,7 +13,7 @@ import { createSyncStub } from "./server/sync-stub";
 import { ConfigSchema, startsWith } from "./scripts/app-config";
 import { hostFiles } from "./scripts/hosts";
 import { screenshots } from "./scripts/manifest";
-import { setup } from "./scripts/setup";
+import { setup } from "./setup/plugin"; // setup/
 import { EXTENSION, remoteCaches, workerExtension } from "./scripts/worker";
 import { APP } from "./src/app";
 
@@ -235,7 +235,12 @@ export default defineConfig({
   // `vp check` also checks the types.
   lint: { options: { typeAware: true, typeCheck: true } },
   test: {
-    include: ["src/**/*.test.ts", "server/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: [
+      "src/**/*.test.ts",
+      "server/**/*.test.ts",
+      "scripts/**/*.test.ts",
+      "setup/**/*.test.ts",
+    ],
   },
   plugins: [
     // Must come before the React plugin so routes are generated first.
@@ -245,7 +250,7 @@ export default defineConfig({
     forHost(),
     syncStub,
     manifestInDev,
-    setup,
+    setup, // setup/
     tailwindcss(),
     VitePWA({
       registerType: updates.registerType,

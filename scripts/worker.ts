@@ -19,7 +19,7 @@ export const remoteCaches = (remote: Config["updates"]["remote"]) =>
 export const EXTENSION = "worker-extension.js";
 
 /**
- * Your own events of the service worker, if you have any: see the README. The hash changes the
+ * Your own events of the service worker, if you have any: see docs/pwa.md. The hash changes the
  * service worker along with the file, which the browser could otherwise read from its cache.
  */
 export function workerExtension(publicDir: string): string[] {

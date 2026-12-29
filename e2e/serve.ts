@@ -47,6 +47,7 @@ async function copyProject(name: string): Promise<string> {
 }
 
 async function serveSetup() {
+  if (!existsSync("setup")) return;
   const copy = await copyProject("setup");
   run(`pnpm dev --port ${SETUP_PORT} --strictPort`, {}, copy).on("exit", () => process.exit(1));
   await answer(SETUP_PORT);

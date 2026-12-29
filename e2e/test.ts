@@ -33,3 +33,13 @@ export const readyOffline = (page: Page) =>
 
 export const horizontalOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** What Chrome itself holds against installing the page. */
+export async function installErrors(page: Page): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page);
+  const { url } = await cdp.send("Page.getAppManifest");
+  expect(url).toContain("/manifest.webmanifest");
+  const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
+  // Playwright's own windows are private.
+  return installabilityErrors.map(({ errorId }) => errorId).filter((id) => id !== "in-incognito");
+}

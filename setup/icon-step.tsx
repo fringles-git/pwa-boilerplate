@@ -7,8 +7,8 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
 import { Check, Upload } from "lucide-react";
-import { IconSchema } from "../../../../scripts/app-config";
-import { APP } from "../../../app";
+import { IconSchema } from "../scripts/app-config";
+import { APP } from "../src/app";
 import { Advanced, saved, StepForm, useDraft, type StepProps } from "./form";
 import { CroppedIcon, Preview, SHAPES, useSavedIcon, type Shape } from "./preview";
 

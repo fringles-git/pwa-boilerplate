@@ -1,10 +1,10 @@
-// What the start page needs of the development server. Never part of a build.
+// What the setup needs of the development server. Never part of a build.
 import type { IncomingMessage } from "node:http";
 import { json } from "node:stream/consumers";
 import type { Plugin } from "vite-plus";
-import type { Config } from "./app-config.ts";
+import type { Config } from "../scripts/app-config.ts";
 import { packageApp } from "./package-app.ts";
-import { saveConfig } from "./save-config.ts";
+import { saveConfig } from "../scripts/save-config.ts";
 
 export const setup: Plugin = {
   name: "setup",

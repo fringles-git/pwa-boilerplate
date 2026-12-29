@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { APP_PORT, BASE_PORT, RECORDS_PORT, SETUP_PORT } from "./e2e/ports";
 
 /** These need records, so they use the build with the entity and page of e2e/fixture/, and sync. */
-const RECORD_TESTS = /(records|data|sync|agent)\.spec\.ts/;
+const RECORD_TESTS = /(data|sync)\.spec\.ts/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -17,7 +17,7 @@ export default defineConfig({
   projects: [
     {
       name: "app",
-      testIgnore: [RECORD_TESTS, /(setup|base)\.spec\.ts/],
+      testIgnore: [RECORD_TESTS, /base\.spec\.ts/],
       use: { baseURL: `http://localhost:${APP_PORT}` },
     },
     {
@@ -32,7 +32,8 @@ export default defineConfig({
     },
     {
       name: "setup",
-      testMatch: /setup\.spec\.ts/,
+      testDir: "./setup",
+      testMatch: /setup\.spec\.ts/, // Its unit tests are Vitest's.
       use: { baseURL: `http://localhost:${SETUP_PORT}` },
     },
   ],

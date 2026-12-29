@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { Config } from "../../../../scripts/app-config";
-import { accentColor, iconColors } from "../../../lib/palette";
+import type { Config } from "../scripts/app-config";
+import { accentColor, iconColors } from "../src/lib/palette";
 import { saved } from "./form";
-import { asset } from "../../../lib/asset";
+import { asset } from "../src/lib/asset";
 
 /** The icon in use, as text. Empty while it loads. */
 export function useSavedIcon(): string {

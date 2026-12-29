@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, heading, test } from "./test";
+import { expect, heading, installErrors, test } from "../e2e/test";
 
 // Against the development server of a copy of the project, as the screens change its files. One
 // test at a time: a save restarts the server.
@@ -28,13 +28,7 @@ test("from the first step to an app that installs and downloads", async ({ page 
   await expect(page.locator("[inert]")).toHaveCount(0, { timeout: 20_000 });
 
   await expect(async () => {
-    const cdp = await page.context().newCDPSession(page);
-    const { url } = await cdp.send("Page.getAppManifest");
-    expect(url).toContain("/manifest.webmanifest");
-    // What Chrome itself holds against installing the page.
-    const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
-    const reasons = installabilityErrors.map(({ errorId }) => errorId);
-    expect(reasons.filter((reason) => reason !== "in-incognito")).toEqual([]);
+    expect(await installErrors(page)).toEqual([]);
   }).toPass();
   const manifest = await page.request.get("/manifest.webmanifest");
   expect(await manifest.json()).toMatchObject({ name: "Plant Diary" });

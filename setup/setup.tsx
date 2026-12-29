@@ -1,9 +1,12 @@
-// One screen per step, at /?step=name and so on. In development only.
-import { useEffect, useRef, useState } from "react";
+// Sets up a new app: one screen per step, at /?step=name and so on, before the home page. Only in
+// development. To remove it, delete this folder and the lines marked `setup/` that import it, in
+// vite.config.ts and src/routes/index.tsx.
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { focusHeading } from "../../../lib/focus";
-import type { Steps } from "../steps";
+import { ButtonLink } from "../src/ui/button-link";
+import { focusHeading } from "../src/lib/focus";
+import { isFinished, rememberFinished } from "./finished";
 import { FinishStep } from "./finish-step";
 import { stepLink } from "./form";
 import { IconStep } from "./icon-step";
@@ -19,13 +22,42 @@ const SCREENS = [
   { id: "finish", label: "Finish", title: "Your app is ready", form: null },
 ] as const;
 
-export default function Setup({ steps }: { steps: Steps }) {
-  const navigate = useNavigate();
+/** The setup until it is finished, or asked for again. Then `page`, the app's own. */
+export default function Setup({ page }: { page: ReactNode }) {
   const { step } = useSearch({ strict: false }) as { step?: string };
-  const asked = SCREENS.findIndex(({ id }) => id === step);
-  // The home page itself opens the first step that is left.
-  const next = SCREENS.findIndex(({ id }) => id === "finish" || !steps.isDone(id));
-  const index = asked === -1 ? next : asked;
+  const [finished, setFinished] = useState(isFinished);
+  if (step || !finished) {
+    return <Steps step={step} finished={finished} onFinish={() => setFinished(true)} />;
+  }
+  return (
+    <div className="space-y-6">
+      <div>{page}</div>
+      <section className="space-y-3 rounded-card border border-dashed border-control p-5">
+        <h2 className="font-semibold">Your app starts here</h2>
+        <p className="text-sm text-muted">
+          Edit <code>src/features/home/home-page.tsx</code> to replace this page. Only you see this
+          box: it is not in the build.
+        </p>
+        <ButtonLink to="/" search={{ step: "name" } as object}>
+          Change the setup
+        </ButtonLink>
+      </section>
+    </div>
+  );
+}
+
+interface StepsProps {
+  step: string | undefined;
+  finished: boolean;
+  onFinish: () => void;
+}
+
+function Steps({ step, finished, onFinish }: StepsProps) {
+  const navigate = useNavigate();
+  const index = Math.max(
+    0,
+    SCREENS.findIndex(({ id }) => id === step),
+  );
   const { id, title, form: Form } = SCREENS[index]!;
 
   // Under its own address, so that Back returns to it once it is done.
@@ -51,7 +83,7 @@ export default function Setup({ steps }: { steps: Steps }) {
       <nav aria-label="Steps">
         <ol className="flex gap-1 sm:gap-2">
           {SCREENS.map((screen, position) => {
-            const done = steps.isDone(screen.id);
+            const done = position < index;
             return (
               <li key={screen.id} className="flex-1">
                 <Link
@@ -91,16 +123,16 @@ export default function Setup({ steps }: { steps: Steps }) {
           next={SCREENS[index + 1]!.id}
           onRestart={() => setRestarting(true)}
           onSaved={(appId) => {
-            steps.tick(id, true, appId);
+            if (finished) rememberFinished(appId);
             void navigate(stepLink(SCREENS[index + 1]!.id));
           }}
         />
       ) : (
         <FinishStep
           back={back!}
-          steps={steps}
           onDone={() => {
-            steps.tick(id, true);
+            rememberFinished();
+            onFinish();
             void navigate({ to: "/", search: {} });
           }}
         />

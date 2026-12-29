@@ -2,8 +2,8 @@ import { useEffect } from "react";
 import { Button } from "@ui-sdk/react/button";
 import { Input } from "@ui-sdk/react/input";
 import { Dices } from "lucide-react";
-import { NameSchema } from "../../../../scripts/app-config";
-import { randomHue } from "../../../lib/palette";
+import { NameSchema } from "../scripts/app-config";
+import { randomHue } from "../src/lib/palette";
 import { Advanced, saved, StepField, StepForm, useDraft, type StepProps } from "./form";
 import { Preview, recolor, useSavedIcon } from "./preview";
 
