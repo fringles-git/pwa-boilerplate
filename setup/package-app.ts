@@ -8,7 +8,8 @@ import { zip } from "./zip.ts";
 const README = `Your app, built and ready to put online. Installing it from there needs HTTPS.
 
 On a host that runs Node.js 24.11 or newer: upload everything. The start command is "npm start",
-and PORT sets the port. There is nothing to install.
+and PORT sets the port. There is nothing to install. If it asks for a file to start instead, give
+it server/start.js.
 
 On a host for static files: upload what is inside dist/, and have unknown addresses answer with
 index.html.
@@ -27,7 +28,7 @@ export async function packageApp(root: string): Promise<Buffer> {
   const built = readdirSync(join(root, "dist"), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1));
-  const server = ["index.ts", "csp.ts", "node.ts"].map((file) => join("server", file));
+  const server = ["start.js", "index.ts", "csp.ts", "node.ts"].map((file) => join("server", file));
 
   return zip({
     "README.txt": README,

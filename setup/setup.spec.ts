@@ -40,7 +40,13 @@ test("from the first step to an app that installs and downloads", async ({ page 
   const chunks: Buffer[] = [];
   for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
   const archive = Buffer.concat(chunks).toString("latin1");
-  for (const file of ["package.json", "server/index.ts", "dist/index.html", "dist/sw.js"]) {
+  for (const file of [
+    "package.json",
+    "server/start.js",
+    "server/index.ts",
+    "dist/index.html",
+    "dist/sw.js",
+  ]) {
     expect(archive).toContain(file);
   }
 

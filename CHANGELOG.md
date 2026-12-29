@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `server/start.js` starts the server on hosts that ask for a JavaScript file, such as Hostinger.
 - Fixed: with the settings of Netlify, Cloudflare or Azure, an app in a folder of its domain was built but could not load. The build now stops and says why.
 - **Changed:** the setup of a new app is one folder, `setup/`, that you can delete with the few lines that import it. Its to-do list became links to the guides. In a project already set up, the setup shows once more: open its last screen and finish it.
 - **Changed:** the README is shorter, and the details are in `docs/`.
