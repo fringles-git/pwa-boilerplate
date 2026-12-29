@@ -3,7 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { iconColors } from "../src/lib/palette";
-import { ConfigSchema, startsWith, UpdatesSchema, WindowSchema, type Config } from "./app-config";
+import {
+  ConfigSchema,
+  startsWith,
+  UpdatesSchema,
+  WindowSchema,
+  type Config,
+  NameSchema,
+} from "./app-config";
 import { saveConfig } from "./save-config";
 
 const FILES = ["app.config.json", "package.json", "public/icon.svg"];
@@ -91,4 +98,24 @@ it("leaves chosen addresses to the server, but never the whole app", () => {
   expect(startsWith("/a.b/").test("/a.b/c?d")).toBe(true);
   expect(startsWith("/a.b/").test("/axb/c")).toBe(false);
   expect(startsWith("/api/").test("/en/api/")).toBe(false);
+});
+
+it("keeps files of other sites by a complete start of their address", () => {
+  const valid = (url: string) =>
+    UpdatesSchema.safeParse({ ...config.updates, remote: [{ url, strategy: "refresh" }] }).success;
+  expect(valid("https://images.test/")).toBe(true);
+  expect(valid("https://images.test/avatars/a")).toBe(true);
+  for (const url of ["https://images.test", "/images/", "javascript:alert(1)"]) {
+    expect(valid(url), url).toBe(false);
+  }
+});
+
+it("accepts language codes", () => {
+  const valid = (lang: string) => NameSchema.shape.lang.safeParse(lang).success;
+  expect([valid("en"), valid("pt-BR"), valid("french!"), valid("")]).toEqual([
+    true,
+    true,
+    false,
+    false,
+  ]);
 });

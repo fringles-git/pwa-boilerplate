@@ -117,7 +117,7 @@ export function StepForm<T>(props: StepFormProps<T>) {
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
         {back && <ButtonLink {...stepLink(back)}>Back</ButtonLink>}
-        <ButtonLink {...stepLink(next)} variant="quiet" className="ml-auto">
+        <ButtonLink {...stepLink(next)} variant="quiet" className="ms-auto">
           Skip
         </ButtonLink>
         <Button type="submit" data-variant="solid" disabled={saving}>

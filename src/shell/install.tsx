@@ -35,7 +35,7 @@ export function InstallCard() {
   return (
     <section
       aria-labelledby="install-title"
-      className="relative space-y-3 rounded-card border border-line bg-surface p-5 pr-14"
+      className="relative space-y-3 rounded-card border border-line bg-surface p-5 pe-14"
     >
       <h2 id="install-title" className="font-semibold">
         Install {APP.name}
@@ -46,7 +46,7 @@ export function InstallCard() {
         data-variant="quiet"
         aria-label="Dismiss install invitation"
         onClick={dismiss}
-        className="absolute! top-2 right-2"
+        className="absolute! end-2 top-2"
       >
         <X aria-hidden="true" />
       </Button>

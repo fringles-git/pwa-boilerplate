@@ -100,7 +100,7 @@ export function DataSettings() {
       </p>
 
       <ConfirmDialog confirm={confirmImport} title="Import this backup?" confirmLabel="Import">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           {preview && preview.added > 0 && <li>{items(preview.added)} will be added.</li>}
           {preview && preview.replaced > 0 && (
             <li>{items(preview.replaced)} on this device will be replaced by a newer version.</li>

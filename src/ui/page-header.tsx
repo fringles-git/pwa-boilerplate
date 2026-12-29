@@ -16,7 +16,7 @@ export function PageHeader({ title, back, children }: PageHeaderProps) {
       {back && (
         <Link
           to={back.to}
-          className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-medium text-muted hover:text-ink"
+          className="-ms-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-sm font-medium text-muted hover:text-ink"
         >
           <ArrowLeft aria-hidden="true" size={16} />
           {back.label}
